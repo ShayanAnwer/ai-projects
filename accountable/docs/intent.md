@@ -18,18 +18,37 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted.
 
+What happens to linked records on delete:
+
+- Deleting an **organization** keeps its contacts and deals; they are left with no organization.
+- Deleting a **contact** keeps its deals; they are left with no main contact. The contact's own activities are deleted with it.
+- Deleting a **deal** deletes its own activities with it.
+
 From any contact or deal you can log an activity (a note, call or email) and give it a follow-up date. A follow-up shows on the dashboard as a task until it's marked done. Activities can be edited and deleted too. When a deal moves to another stage, including Won or Lost, an entry such as "Moved from Proposal to Negotiation" appears in its timeline and in the dashboard's recent activity by itself.
+
+Timelines: an activity logged on a deal shows on that deal's timeline and on its main contact's timeline. One logged on a contact shows only on that contact's. An organization's page shows the activity of all its contacts and deals.
+
+When a deal is marked **Won** or **Lost**, its close date becomes today, the actual close date, so its revenue counts in the right month. When a deal is marked **Won**, its main contact's status becomes customer. Nothing else changes by itself.
 
 ### Four kinds of record
 
 - **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
 - **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to, and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
-- **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
+- **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes. The usual probabilities are New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%. A deal is **late** when it is still open (not Won or Lost) and its expected close date is before today.
 - **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to, a description and when it happened, and optionally a follow-up date and whether it's done.
+
+Required fields (everything else is optional):
+
+- Organization: name.
+- Contact: name. If an email is given, it must be a valid email address.
+- Deal: name, organization, stage and value. The main contact is optional.
+- Activity: type, description and date.
+
+A form that can't be saved says which field needs fixing.
 
 ### Sample data
 
-Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue. It's a small book of business: about 10 organizations, 25 contacts and 25 deals, with sample dates relative to the day the data is created, so they always look current.
 
 ### Look and feel
 
@@ -38,6 +57,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 ## Affected users and systems
 
 - One salesperson, using Accountable on their own computer every day. The rest of the sales team joins later.
+- It's built as a course project, and it's meant to be used for real afterwards, replacing spreadsheets for a small book of business: tens of organizations, contacts and deals, not thousands.
 - No other systems are involved yet.
 
 ## Constraints
@@ -46,6 +66,10 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data, to start again from scratch.
+- It only needs to handle tens of records of each kind, so there's no need for server-side paging.
+- Every screen and action responds in well under a second on a normal laptop.
+- Basic accessibility: everything works from the keyboard, focus is visible, form fields have labels and colour contrast meets WCAG AA.
+- Helpful empty and error states: a clear message when a list is empty, when a search finds nothing, or when the backend can't be reached.
 - Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Success criteria
@@ -54,10 +78,12 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first. The reset command brings back the sample data.
 3. Contacts can be filtered by status, and each record's page shows the records it's linked to.
 4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out.
-5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
-6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
+5. An activity or follow-up logged on a contact or deal appears in its timeline, newest first, and so does an entry for each change of stage. An activity logged on a deal also appears on its main contact's timeline. Follow-ups show on the dashboard as upcoming or overdue until they're marked done.
+6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up. Marking a deal Won sets its close date to today and makes its main contact a customer.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
-8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+8. Deleting an organization or contact keeps the records linked to it, unlinked, exactly as the confirm dialog said. A form missing a required field won't save, and it says why.
+9. Every screen can be used from the keyboard, empty lists and failed searches say so clearly, and nothing feels slow.
+10. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
 
 ## Open questions
 
