@@ -148,21 +148,25 @@ Lists return everything (no paging). Search and sort happen in the browser.
 
 ### Shell
 
-- Left sidebar, white panel on the `#F0F4F5` page: the Accountable wordmark at the top (Instrument Sans, semibold, Midnight, with a small Sea Green mark), then Dashboard, Organizations, Contacts, Deals, Pipeline, each with an icon (Lucide). The current section has a Sea Green tint pill behind it and bold text.
-- Content area with a page title, an optional one-line subtitle and the page's main action button on the right ("New deal").
+The chosen design is mockup B, "Focus" (`docs/mockups/b-focus.html` and `.png`). Where this section and the mockup differ, this section wins.
+
+- Left sidebar, a white rounded panel floating on the `#F0F4F5` page with a 16 px gap around it: the Accountable wordmark at the top (Instrument Sans, semibold, Midnight, with a round Sea Green mark), then Dashboard, Organizations, Contacts, Deals, Pipeline, each with an icon (Lucide). Organizations, Contacts and Deals show their record count in a small Mono pill. The current section has a Sea Green tint pill behind it and bold text. At the bottom, a small note on the page background when follow-ups are overdue ("3 follow-ups overdue. The oldest is from 2 Dec."), linking to the dashboard's follow-ups; hidden when none are.
+- Content area with a small uppercase eyebrow line above the page title (the date on the dashboard, a count elsewhere: "15 open deals"), and the page's action buttons on the right ("New deal").
 - If `/api/health` fails, a Raspberry-dark banner across the content: "Can't reach the Accountable server. Check that it's running, then try again." with a Retry button. Each screen shows the same message in place of its data when its request fails.
 
 ### Dashboard
 
-A grid of white rounded panels.
+A grid of white rounded panels (14 px radius on this screen). Header buttons: "Log activity" (secondary) and "New deal" (primary). Logging from the dashboard opens the activity form with a searchable "For" combobox listing contacts and deals; from a record page that field is filled in and fixed.
 
-1. **Headline figures** (four tiles across): Revenue won this month, Open pipeline (value), Expected revenue (open deals, value × probability), Deals won this month. Each figure in JetBrains Mono, large, with a small "USD" after it: "$48,500 USD". A small change against last month under each ("+12% on November").
-2. **Revenue won by month**, line chart, last 12 months, Sea Green line with a soft area under it (the one gradient on the page).
-3. **Deals won and lost by month**, grouped bar chart: Won in Sea Green, Lost in a neutral grey-blue.
-4. **Sales funnel**: horizontal bars, New to Won, each bar's length the value that reached that stage (concern 5), its stage colour, with the value and the share of New's value at the end ("$210,000 · 64%").
-5. **Pipeline by stage**: one stacked bar across the panel, segments by open stage in stage colours, sized by value, with value and expected revenue per stage beneath. Clicking a segment opens the Pipeline.
-6. **Follow-ups**: grouped Overdue (Raspberry dot and count), Today, Next 7 days, Later. Each row: type icon, description, the contact or deal it is for (a link), the date, and a checkbox to mark it done (with a 5-second "Marked done. Undo" toast).
-7. **Recent activity**: the last 15 activities across everything, stage changes included, with relative time ("2 hours ago").
+1. **Revenue hero** (two thirds wide): on the left, "Revenue won this month" with the figure very large in JetBrains Mono ("$48,500"), "USD · 2 deals won" under it, a Sea Green tint pill with the change against last month ("+28% on November"), and the greeting line in Instrument Serif italic. On the right, the **revenue won by month** line chart, last 12 months, Sea Green line with a soft area under it (the one gradient on the page) and a Midnight label on the current month's point.
+2. **Three figure tiles** stacked beside the hero: Open pipeline (value, "15 open deals"), Expected revenue (open deals, value × probability, change on last month), Deals won this month (count, change on last month). Each figure in JetBrains Mono with a small "USD" after money; each tile has a rounded icon square tinted in Cerulean, Marigold or Sea Green with the matching dark icon.
+3. **Open pipeline by stage** (full width): one block per open stage, filled in its stage colour, side by side, each block's width proportional to its value. Each block shows the stage name, deal count, value (Mono, large) and "expected · usual probability" ("$29,625 expected · 25%"). White text on Qualified, Midnight on the others. Under the blocks: open deals count, total value and expected revenue on the left, and on the right the late deals' count and value in Raspberry dark ("3 late deals worth $78,000 USD"). Clicking a block opens the Pipeline.
+4. **Sales funnel**: vertical columns, New to Won, each one's height the value that reached that stage (concern 5), in its stage colour, with the value above. Between columns a faint band in the next stage's colour joins them, with the conversion from the stage before under it ("77%").
+5. **Deals won and lost by month**: bars above and below a line, last 12 months. Won goes up in Sea Green, Lost goes down in neutral grey-blue.
+6. **Follow-ups**: a segmented control with Overdue · Today · Next 7 days · Later and a count on each; Overdue's count is a Raspberry pill. It opens on Overdue when there are any, otherwise on the first group that has some. Each row: a done checkbox, the description, the type ("Call for", "Email for") with the contact or deal as a link, and the date. Overdue rows add a clock icon and "5 days late" in Raspberry dark. Ticking shows a 5-second "Marked done. Undo" toast. Each group says when it is empty: "Nothing overdue."
+7. **Recent activity**: the last 15 activities across everything, stage changes included, as a vertical timeline with a type chip per entry (stage changes in a Sea Green tint), the record as a link and a relative time ("2 hours ago").
+
+Layout from top: hero and tiles; pipeline by stage; funnel (5 columns of 12) and won/lost (7); follow-ups (7) and recent activity (5).
 
 Charts: Recharts. Tooltips show full figures with USD. Each chart has a visually hidden table of its data for screen readers.
 
@@ -194,12 +198,13 @@ Two columns: details on the left (about one third), timeline on the right.
 
 ### Pipeline
 
-- Six columns, one per stage, scrolling sideways if the window is narrow. Won and Lost columns are a little narrower and their cards more compact.
-- Board header: Open deals total value and expected revenue (USD).
-- Column header: stage name with its colour dot, count, total value and expected revenue. Figures update as soon as a card is dropped (optimistic update, rolled back with an error toast if the save fails).
-- Card: deal name, organization, value (Mono), probability, close date, contact initials. A late card has a Raspberry "Late" badge and a Raspberry-dark close date. Clicking opens the deal.
+- Six columns, one per stage, scrolling sideways if the window is narrow. Each column's background is its stage colour at a light tint. Won and Lost columns are narrower (about 156 px) with compact cards: name, value (short form, "$18k") and close date.
+- Page header: Open deals total value and expected revenue (USD) next to "New deal".
+- Toolbar: a search box that dims cards whose name, organization or contact does not match, and a segmented control All deals · Late only. Neither changes the column figures.
+- Column header: stage name with its colour dot and a count pill, total value (Mono, large), expected revenue under it (Won and Lost show only the total), and a thin bar showing the column's share of the open pipeline. Figures update as soon as a card is dropped (optimistic update, rolled back with an error toast if the save fails).
+- Card: value (Mono) at the top with contact initials, or the Raspberry "Late" badge if late; then deal name and organization; a thin bar filled to the probability in the stage colour; then the probability and close date (Raspberry dark when late). Clicking opens the deal.
 - Drag and drop with dnd-kit (`@dnd-kit/core` + `@dnd-kit/sortable`): drop anywhere in any column, including reordering within one. Keyboard: focus a card, Space to pick up, arrow keys to move, Space to drop, Escape to cancel, with screen-reader announcements ("Moved Acme renewal to Negotiation, position 2 of 4").
-- A "+" button at the top of each column opens the new deal form with that stage set; the deal appears at the top of that column.
+- An "Add deal" row at the top of each open-stage column opens the new deal form with that stage set; the deal appears at the top of that column.
 
 ### Forms and dialogs
 

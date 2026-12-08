@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C: Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="mockup-data.js"></script>
+<style>
+  :root {
+    --ink: #073B4C; --ink-muted: rgb(7 59 76 / 70%); --page: #F0F4F5; --panel: #fff;
+    --sea-green: #06D6A0; --sea-green-dark: #04785A; --cerulean-dark: #0B6A8A;
+    --raspberry: #EF476F; --raspberry-dark: #C0244B; --sea-mist: #CDD8DB;
+    --shadow: 0 1px 2px rgb(7 59 76 / 6%);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px/20px "Instrument Sans", sans-serif; color: var(--ink); background: #DCE4E7; padding: 40px; }
+  .caption { font: 600 13px/16px "Instrument Sans"; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 12px 4px; }
+  .caption b { color: var(--ink); }
+  .screen { width: 1440px; min-height: 900px; background: var(--page); border-radius: 16px; display: flex; overflow: hidden; margin-bottom: 48px; position: relative; }
+  .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+  /* Icon rail with labels under icons */
+  .rail { width: 88px; flex: none; background: var(--panel); display: flex; flex-direction: column; align-items: center; padding: 20px 8px; gap: 6px; }
+  .rail .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--sea-green); display: grid; place-items: center; margin-bottom: 18px; font: 700 18px "Instrument Sans"; }
+  .rail a { width: 72px; padding: 10px 0 8px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; color: var(--ink-muted); }
+  .rail a.on { background: rgb(6 214 160 / 18%); color: var(--ink); font-weight: 700; }
+
+  .main { flex: 1; padding: 32px 40px 40px; min-width: 0; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+  .eyebrow { font-size: 13px; font-weight: 600; color: var(--ink-muted); display: flex; gap: 10px; align-items: center; }
+  .eyebrow b { color: var(--ink); }
+  h1 { font-size: 28px; line-height: 36px; font-weight: 600; }
+  .serif { font: italic 34px/40px "Instrument Serif", serif; letter-spacing: -.01em; margin-top: 4px; }
+  .btns { display: flex; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 8px; font: 600 14px "Instrument Sans"; background: var(--sea-green); color: var(--ink); border: 0; }
+  .btn.sec { background: var(--panel); box-shadow: var(--shadow); }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .panel { background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); padding: 20px 24px; }
+  .panel h2 { font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .panel h2 small { font-weight: 500; font-size: 12px; color: var(--ink-muted); }
+  .label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .04em; color: var(--ink-muted); }
+  .axis { font: 11px "JetBrains Mono", monospace; fill: rgb(7 59 76 / 60%); }
+  .tip { font: 600 12px "JetBrains Mono", monospace; fill: #fff; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .kstrip { grid-column: span 12; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; }
+  .kstrip > div { padding: 20px 24px; }
+  .kstrip > div + div { box-shadow: -1px 0 0 #E3EAEC; }
+  .kstrip .fig { font: 600 28px/36px "JetBrains Mono", monospace; letter-spacing: -.02em; margin: 6px 0 4px; }
+  .kstrip .fig small { font-size: 12px; font-weight: 500; color: var(--ink-muted); margin-left: 4px; }
+  .kstrip .d { font-size: 13px; color: var(--ink-muted); }
+  .kstrip .d.up { color: var(--sea-green-dark); font-weight: 600; }
+  .spark { height: 28px; margin-top: 8px; }
+
+  .todo { grid-column: span 4; grid-row: span 2; }
+  .grp { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-muted); margin: 18px 0 6px; }
+  .grp.first { margin-top: 0; }
+  .grp.alert { color: var(--raspberry-dark); }
+  .grp .n { font-family: "JetBrains Mono"; }
+  .tk { display: grid; grid-template-columns: 20px 1fr; gap: 12px; padding: 10px 12px; border-radius: 10px; margin: 0 -12px; }
+  .tk.overdue { background: rgb(239 71 111 / 7%); margin-bottom: 4px; }
+  .box { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px rgb(7 59 76 / 40%); background: #fff; margin-top: 1px; }
+  .tk .t { font-weight: 600; }
+  .tk .m { font-size: 13px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .tk .m a { color: var(--cerulean-dark); }
+  .tk .m .dt { margin-left: auto; font: 12px "JetBrains Mono"; }
+  .tk.overdue .dt { color: var(--raspberry-dark); font-weight: 600; }
+  .toast { margin-top: 14px; background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .toast a { color: var(--sea-green); font-weight: 700; }
+
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sm-label { font-size: 12px; font-weight: 600; color: var(--ink-muted); display: flex; justify-content: space-between; margin: 4px 0 -4px; }
+
+  .donut-wrap { display: grid; grid-template-columns: 170px 1fr; gap: 18px; align-items: center; }
+  .lg-row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; }
+  .lg-row .v { font: 600 13px "JetBrains Mono"; }
+  .lg-row .e { grid-column: 2 / 4; font: 11px "JetBrains Mono"; color: var(--ink-muted); margin-top: -4px; }
+
+  .act { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 7px 0; font-size: 13px; }
+  .act .when { white-space: nowrap; font: 11px/20px "JetBrains Mono"; color: var(--ink-muted); }
+  .act .t { font-weight: 500; }
+  .act a { color: var(--cerulean-dark); }
+  .act .sc { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--sea-green-dark); background: rgb(6 214 160 / 16%); border-radius: 6px; padding: 0 6px; margin-right: 4px; }
+
+  /* Board */
+  .bsum { display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; background: var(--panel); border-radius: 12px; padding: 16px 24px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .bsum .n { font: 600 20px/26px "JetBrains Mono"; }
+  .bsum .n small { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+  .bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr) 150px 150px; gap: 14px; align-items: start; }
+  .col-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .pillh { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 16px; font-weight: 700; font-size: 13px; }
+  .pillh .c { font: 600 11px "JetBrains Mono"; opacity: .85; }
+  .plus { width: 28px; height: 28px; border-radius: 8px; background: var(--panel); display: grid; place-items: center; box-shadow: var(--shadow); }
+  .figs { font: 12px/18px "JetBrains Mono"; color: var(--ink-muted); margin: 6px 4px 12px; }
+  .figs b { color: var(--ink); font-size: 14px; }
+  .card { background: var(--panel); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; box-shadow: var(--shadow); position: relative; }
+  .card .r1 { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+  .card .r1 .v { font: 600 13px "JetBrains Mono"; white-space: nowrap; }
+  .card .r2 { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-muted); margin-top: 3px; }
+  .card .r3 { display: flex; align-items: center; gap: 8px; margin-top: 10px; font: 11px "JetBrains Mono"; color: var(--ink-muted); }
+  .card .r3 .dt { margin-left: auto; }
+  .card.late .r3 .dt { color: var(--raspberry-dark); font-weight: 600; }
+  .card .late-tag { position: absolute; top: -8px; right: 10px; }
+  .ini { width: 22px; height: 22px; border-radius: 50%; background: var(--page); font: 600 9px "Instrument Sans"; display: grid; place-items: center; color: var(--ink); }
+  .pips { display: flex; gap: 2px; }
+  .pips i { width: 10px; height: 4px; border-radius: 2px; background: #E3EAEC; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font: 600 11px/18px "Instrument Sans"; padding: 0 7px; border-radius: 6px; background: #FDE3E9; color: var(--raspberry-dark); }
+  .card.picked { outline: 2px solid var(--cerulean-dark); outline-offset: 2px; box-shadow: 0 12px 24px rgb(7 59 76 / 16%); transform: translateY(-3px); }
+  .closed .card { padding: 9px 12px; }
+  .closed .card .r1 { font-size: 13px; flex-direction: column; gap: 0; }
+  .sr { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 18px; display: flex; gap: 12px; align-items: center; font-size: 13px; box-shadow: 0 12px 32px rgb(7 59 76 / 25%); }
+  .sr kbd { font: 600 11px "JetBrains Mono"; background: rgb(255 255 255 / 14%); border-radius: 5px; padding: 1px 6px; }
+</style>
+</head>
+<body>
+
+<p class="caption"><b>Mockup C · Today</b> — Dashboard (a follow-up just ticked)</p>
+<div class="screen">
+  <nav class="rail" id="rail1"></nav>
+  <main class="main">
+    <div class="head">
+      <div>
+        <div class="eyebrow"><b>Monday 7 December</b> · 3 follow-ups overdue · 3 deals late</div>
+        <p class="serif">Good morning. Here's how sales are going.</p>
+      </div>
+      <div class="btns"><button class="btn sec"><i data-lucide="pen-line"></i>Log activity</button><button class="btn"><i data-lucide="plus"></i>New deal</button></div>
+    </div>
+
+    <div class="grid">
+      <section class="panel kstrip" id="kstrip"></section>
+
+      <section class="panel todo">
+        <h2>To do <small>8 open follow-ups</small></h2>
+        <div id="todo"></div>
+        <div class="toast"><span>Marked done.</span><a>Undo</a></div>
+      </section>
+
+      <section class="panel" style="grid-column: span 8">
+        <h2>Month by month <small>Last 12 months</small></h2>
+        <div class="sm-label"><span>Revenue won · USD</span></div>
+        <div id="rev"></div>
+        <div class="sm-label" style="margin-top:10px"><span>Deals won and lost</span><span class="legend"><span><i class="dot" style="background:#06D6A0"></i>Won</span><span><i class="dot" style="background:#7D9AA4"></i>Lost</span></span></div>
+        <div id="wl"></div>
+      </section>
+
+      <section class="panel" style="grid-column: span 4">
+        <h2>Open pipeline <small>USD</small></h2>
+        <div class="donut-wrap"><div id="donut"></div><div id="dlegend"></div></div>
+      </section>
+      <section class="panel" style="grid-column: span 4">
+        <h2>Sales funnel <small>Value reaching each stage</small></h2>
+        <div id="funnel"></div>
+      </section>
+
+      <section class="panel" style="grid-column: span 12">
+        <h2>Recent activity <small>Last 15 · showing 6</small></h2>
+        <div id="recent" style="display:grid;grid-template-columns:1fr 1fr;column-gap:40px"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<p class="caption"><b>Mockup C · Today</b> — Pipeline (moving a card with the keyboard)</p>
+<div class="screen">
+  <nav class="rail" id="rail2"></nav>
+  <main class="main">
+    <div class="head">
+      <div><h1>Pipeline</h1><div class="eyebrow" style="margin-top:2px">Drag cards, or focus one and press Space to move it with the arrow keys.</div></div>
+      <button class="btn"><i data-lucide="plus"></i>New deal</button>
+    </div>
+    <div class="bsum">
+      <div style="display:flex;gap:32px">
+        <div><div class="label">Open deals</div><div class="n">$351,000 <small>USD</small></div></div>
+        <div><div class="label">Expected revenue</div><div class="n">$143,200 <small>USD</small></div></div>
+      </div>
+      <div><div class="bar" id="bar"></div><div class="label" style="margin-top:8px;letter-spacing:0" id="barlbl"></div></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="sr"></div>
+  </main>
+</div>
+
+<script>
+  const navItems = [["layout-dashboard", "Dashboard"], ["building-2", "Orgs"], ["users", "Contacts"], ["handshake", "Deals"], ["kanban", "Pipeline"]];
+  const rail = (on) => `<div class="mark">${icon("check", 20)}</div>` + navItems.map(([i, n]) => `<a class="${n === on ? "on" : ""}">${icon(i, 20)}${n}</a>`).join("");
+  rail1.innerHTML = rail("Dashboard");
+  rail2.innerHTML = rail("Pipeline");
+
+  // KPI strip with sparklines
+  const spark = (vals, color) => { const w = 220, h = 28, mx = Math.max(...vals), mn = Math.min(...vals);
+    const pts = vals.map((v, i) => [i * (w / (vals.length - 1)), h - 3 - ((v - mn) / (mx - mn || 1)) * (h - 6)]);
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="none"><path d="${linePath(pts)}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
+  const sparks = [MOCK.revenueByMonth.slice(-6), [298000, 312000, 305000, 330000, 342000, 351000], [118000, 121000, 117000, 126000, 128000, 139700], MOCK.wonByMonth.slice(-6)];
+  kstrip.innerHTML = MOCK.kpis.map((k, i) => `<div><div class="label">${k.label}</div>
+    <div class="fig">${k.money ? usd(k.value) : k.value}${k.money ? "<small>USD</small>" : ""}</div>
+    <div class="d ${k.up ? "up" : ""}">${k.delta}</div>${spark(sparks[i], i ? "#7D9AA4" : "#06D6A0")}</div>`).join("");
+
+  // To do list
+  let h = "", g = "";
+  MOCK.followUps.forEach((f, i) => {
+    if (f.group !== g) { g = f.group; const n = MOCK.followUps.filter((x) => x.group === g).length;
+      h += `<div class="grp ${g === "Overdue" ? "alert" : ""} ${i ? "" : "first"}"><span>${g}</span><span class="n">${n}</span></div>`; }
+    h += `<div class="tk ${g === "Overdue" ? "overdue" : ""}"><span class="box"></span><div><div class="t">${f.text}</div>
+      <div class="m">${icon(f.type, 13)}<a>${f.for}</a><span class="dt">${f.date}</span></div></div></div>`;
+  });
+  todo.innerHTML = h;
+
+  // Small multiples sharing the month axis
+  rev.innerHTML = revenueSVG({ w: 860, h: 230, labelLast: true, dots: false, pad: { l: 56, r: 16, t: 14, b: 24 } });
+  wl.innerHTML = wonLostSVG({ w: 860, h: 120 });
+
+  // Donut
+  (() => { const open = ["new", "qualified", "proposal", "negotiation"], r = 70, c = 2 * Math.PI * r, tot = 351000;
+    let off = 0, s = `<svg viewBox="0 0 170 170" width="170" role="img" aria-label="Open pipeline by stage">`;
+    open.forEach((k) => { const v = sum(MOCK.deals[k]); const len = (v / tot) * c;
+      s += `<circle cx="85" cy="85" r="${r}" fill="none" stroke="${stageOf(k).color}" stroke-width="22" stroke-dasharray="${len - 3} ${c - len + 3}" stroke-dashoffset="${-off}" transform="rotate(-90 85 85)"/>`; off += len; });
+    s += `<text x="85" y="82" text-anchor="middle" style="font:600 18px 'JetBrains Mono';fill:#073B4C">$351k</text><text x="85" y="100" text-anchor="middle" class="axis">USD · 15 deals</text></svg>`;
+    donut.innerHTML = s;
+    dlegend.innerHTML = open.map((k) => `<div class="lg-row"><i class="dot" style="background:${stageOf(k).color}"></i><span>${stageOf(k).name}</span><span class="v">${usd(sum(MOCK.deals[k]))}</span><span class="e">${usd(expected(k))} expected</span></div>`).join("");
+  })();
+
+  // Tapered funnel
+  (() => { const w = 380, rowH = 38, gap = 4, top = MOCK.funnel[0].value, cx = 132, maxW = 260;
+    let s = `<svg viewBox="0 0 ${w} ${MOCK.funnel.length * (rowH + gap)}" width="100%" role="img" aria-label="Sales funnel">`;
+    MOCK.funnel.forEach((f, i) => { const st = stageOf(f.stage); const w1 = (f.value / top) * maxW; const next = MOCK.funnel[i + 1]; const w2 = next ? (next.value / top) * maxW : w1; const y = i * (rowH + gap);
+      s += `<path d="M${cx - w1 / 2} ${y} L${cx + w1 / 2} ${y} L${cx + w2 / 2} ${y + rowH} L${cx - w2 / 2} ${y + rowH} Z" fill="${st.color}"/>`;
+      s += `<text x="${cx}" y="${y + rowH / 2 + 4}" text-anchor="middle" style="font:600 11px 'Instrument Sans';fill:${f.stage === "qualified" ? "#fff" : "#073B4C"}">${st.name}</text>`;
+      s += `<text x="${cx + maxW / 2 + 14}" y="${y + rowH / 2 + 4}" style="font:600 12px 'JetBrains Mono';fill:#073B4C">${usd(f.value)}</text>`;
+      s += `<text x="${w}" y="${y + rowH / 2 + 4}" text-anchor="end" class="axis">${Math.round((f.value / top) * 100)}%</text>`; });
+    funnel.innerHTML = s + "</svg>";
+  })();
+
+  recent.innerHTML = MOCK.recent.slice(0, 6).map((a) => { const sc = a.type === "arrow-right-left";
+    return `<div class="act"><span class="when">${a.when.replace("Yesterday, ", "Yest. ").replace(" hours ago", "h ago")}</span>
+    <div>${sc ? `<span class="sc">${icon("arrow-right-left", 11)}Stage</span>` : `${icon(a.type, 13)} `}<span class="t">${a.text}</span> · <a>${a.for}</a></div></div>`; }).join("");
+
+  // Board
+  const open = ["new", "qualified", "proposal", "negotiation"];
+  // Figures after the optimistic move of Route planning ($14,000) from Proposal to Negotiation.
+  const moved = { new: 62000, qualified: 118500, proposal: 82000, negotiation: 88500 };
+  bar.innerHTML = open.map((k) => `<div style="flex:${moved[k]};background:${stageOf(k).color}"></div>`).join("");
+  barlbl.innerHTML = open.map((k) => `<span style="margin-right:18px"><i class="dot" style="background:${stageOf(k).color};width:8px;height:8px"></i> ${stageOf(k).name} <b class="mono" style="color:#073B4C">${short(moved[k])}</b></span>`).join("");
+
+  const pips = (p) => `<span class="pips">${[25, 50, 75, 100].map((t) => `<i style="${p >= t || (t === 25 && p >= 10) ? "background:#073B4C;opacity:" + (p >= t ? 0.75 : 0.35) : ""}"></i>`).join("")}</span>`;
+  const card = (d, k, extra = "") => { const s = stageOf(k);
+    return `<div class="card ${d.late ? "late" : ""} ${extra}">${d.late ? `<span class="badge late-tag">${icon("clock", 12)}Late</span>` : ""}
+      <div class="r1"><span>${d.name}</span><span class="v">${usd(d.value)}</span></div>
+      <div class="r2"><span>${d.org}</span></div>
+      <div class="r3">${pips(s.prob)}<span>${s.prob}%</span><span class="dt">${d.close}</span>${d.who ? `<span class="ini">${d.who}</span>` : ""}</div></div>`; };
+  board.innerHTML = MOCK.stages.map((s) => { const k = s.key; const closed = k === "won" || k === "lost";
+    let list = MOCK.deals[k].slice();
+    if (k === "proposal") list.splice(2, 1);
+    let cards = closed
+      ? list.slice(0, 5).map((d) => `<div class="card"><div class="r1"><span>${d.name}</span><span class="v">${usd(d.value)}</span></div><div class="r2"><span class="mono" style="font-size:11px">${d.close}</span></div></div>`).join("")
+      : list.map((d) => card(d, k)).join("");
+    if (k === "negotiation") { const arr = list.map((d) => card(d, k)); arr.splice(2, 0, card(MOCK.deals.proposal[2], "negotiation", "picked")); cards = arr.join(""); }
+    const fill = k === "qualified" ? "#118AB2" : s.color, txt = k === "qualified" ? "#fff" : "#073B4C";
+    const n = k === "proposal" ? 3 : k === "negotiation" ? 4 : MOCK.deals[k].length;
+    const v = k === "proposal" ? 82000 : k === "negotiation" ? 88500 : sum(MOCK.deals[k]);
+    const e = k === "proposal" ? 41000 : k === "negotiation" ? 66375 : expected(k);
+    return `<div class="${closed ? "closed" : ""}"><div class="col-h"><span class="pillh" style="background:${fill};color:${txt}">${s.name}<span class="c">${n}</span></span>${closed ? "" : `<span class="plus">${icon("plus", 14)}</span>`}</div>
+      <div class="figs"><b>${usd(v)}</b><br>${closed ? "Last 3 months" : usd(e) + " expected"}</div>${cards}</div>`; }).join("");
+
+  document.querySelector(".sr").innerHTML = `${icon("keyboard", 16)}<span>Route planning: Negotiation, position 3 of 4.</span><span><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Space</kbd> drop · <kbd>Esc</kbd> cancel</span>`;
+  lucide.createIcons();
+</script>
+</body>
+</html>

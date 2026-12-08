@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup B: Focus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="mockup-data.js"></script>
+<style>
+  :root {
+    --ink: #073B4C; --ink-muted: rgb(7 59 76 / 70%); --page: #F0F4F5; --panel: #fff;
+    --sea-green: #06D6A0; --sea-green-dark: #04785A; --marigold-dark: #8A5A00;
+    --cerulean-dark: #0B6A8A; --raspberry: #EF476F; --raspberry-dark: #C0244B; --sea-mist: #CDD8DB;
+    --shadow: 0 1px 2px rgb(7 59 76 / 6%);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px/20px "Instrument Sans", sans-serif; color: var(--ink); background: #DCE4E7; padding: 40px; }
+  .caption { font: 600 13px/16px "Instrument Sans"; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); margin: 0 0 12px 4px; }
+  .caption b { color: var(--ink); }
+  .screen { width: 1440px; min-height: 900px; background: var(--page); border-radius: 16px; display: flex; overflow: hidden; margin-bottom: 48px; padding: 16px; gap: 16px; }
+  .mono, .n { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+  /* Sidebar: a floating white panel inside the page */
+  .side { width: 216px; flex: none; background: var(--panel); border-radius: 14px; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; padding: 4px 10px 28px; }
+  .brand .mark { width: 26px; height: 26px; border-radius: 50%; background: var(--sea-green); display: grid; place-items: center; }
+  .nav { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: var(--ink-muted); font-weight: 500; }
+  .nav.on { background: rgb(6 214 160 / 18%); color: var(--ink); font-weight: 700; }
+  .nav .count { margin-left: auto; font: 500 11px "JetBrains Mono"; background: var(--page); padding: 0 7px; border-radius: 9px; color: var(--ink); }
+  .side .help { margin-top: auto; background: var(--page); border-radius: 10px; padding: 14px; font-size: 13px; color: var(--ink-muted); }
+  .side .help b { color: var(--ink); display: block; margin-bottom: 2px; }
+
+  .main { flex: 1; padding: 16px 16px 24px; min-width: 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+  h1 { font-size: 28px; line-height: 36px; font-weight: 600; }
+  .btns { display: flex; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 8px; font: 600 14px "Instrument Sans"; background: var(--sea-green); color: var(--ink); border: 0; }
+  .btn.sec { background: var(--panel); box-shadow: var(--shadow); }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+  .panel { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 24px; }
+  .panel h2 { font-size: 16px; line-height: 24px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .panel h2 small { font-weight: 500; font-size: 12px; color: var(--ink-muted); }
+  .label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .04em; color: var(--ink-muted); }
+  .axis { font: 11px "JetBrains Mono", monospace; fill: rgb(7 59 76 / 60%); }
+  .tip { font: 600 12px "JetBrains Mono", monospace; fill: #fff; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+
+  /* Hero */
+  .hero { grid-column: span 8; display: grid; grid-template-columns: 240px 1fr; gap: 8px; padding: 26px 24px 18px 28px; }
+  .hero .big { font: 600 44px/52px "JetBrains Mono", monospace; letter-spacing: -.03em; margin: 10px 0 2px; }
+  .hero .cur { font: 500 14px "JetBrains Mono"; color: var(--ink-muted); }
+  .hero .quote { font: italic 22px/28px "Instrument Serif", serif; color: var(--ink-muted); margin-top: 18px; }
+  .up { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--sea-green-dark); background: rgb(6 214 160 / 16%); border-radius: 8px; padding: 2px 8px; margin-top: 14px; font-size: 13px; }
+  .mini { grid-column: span 4; display: grid; grid-template-rows: repeat(3, 1fr); gap: 16px; }
+  .mini .panel { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; }
+  .mini .fig { font: 600 24px/32px "JetBrains Mono", monospace; letter-spacing: -.02em; margin-top: 2px; }
+  .mini .fig small { font-size: 12px; color: var(--ink-muted); font-weight: 500; margin-left: 4px; }
+  .mini .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+
+  /* Stage strip */
+  .strip { display: flex; gap: 6px; }
+  .strip .seg { border-radius: 10px; padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; height: 112px; }
+  .strip .seg .nm { font-weight: 600; display: flex; justify-content: space-between; }
+  .strip .seg .v { font: 600 20px/26px "JetBrains Mono", monospace; }
+  .strip .seg .e { font: 12px/16px "JetBrains Mono", monospace; opacity: .85; }
+  .strip-foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; color: var(--ink-muted); }
+  .strip-foot b { font-family: "JetBrains Mono"; color: var(--ink); }
+
+  /* Follow-up tabs */
+  .tabs { display: flex; gap: 4px; background: var(--page); border-radius: 10px; padding: 4px; margin-bottom: 8px; }
+  .tab { flex: 1; text-align: center; padding: 6px 0; border-radius: 7px; font-weight: 500; font-size: 13px; color: var(--ink-muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .tab.on { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+  .tab .c { font: 500 11px "JetBrains Mono"; }
+  .tab.alert .c { background: var(--raspberry); color: #fff; border-radius: 8px; padding: 0 6px; }
+  .task { display: grid; grid-template-columns: 20px 1fr auto; gap: 14px; align-items: start; padding: 12px 4px; }
+  .task + .task { box-shadow: 0 -1px 0 #EDF2F3; }
+  .box { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px rgb(7 59 76 / 40%); margin-top: 1px; }
+  .task .t { font-weight: 500; }
+  .task .m { font-size: 13px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .task .m a { color: var(--cerulean-dark); }
+  .task .d { font: 600 12px "JetBrains Mono"; color: var(--raspberry-dark); display: flex; align-items: center; gap: 4px; }
+
+  .feed { position: relative; }
+  .feed .it { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 7px 0; position: relative; }
+  .feed .it::before { content: ""; position: absolute; left: 13px; top: 34px; bottom: -8px; width: 2px; background: #EDF2F3; }
+  .feed .it:last-child::before { display: none; }
+  .chip { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--page); position: relative; z-index: 1; }
+  .feed .t { font-weight: 500; }
+  .feed .m { font-size: 12px; color: var(--ink-muted); }
+  .feed .m a { color: var(--cerulean-dark); font-size: 13px; }
+
+  /* Board */
+  .totals { display: flex; gap: 28px; align-items: center; }
+  .totals .n { font-size: 20px; font-weight: 600; line-height: 26px; }
+  .totals .n small { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .search { flex: 0 0 280px; height: 36px; background: var(--panel); border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--ink-muted); box-shadow: var(--shadow); }
+  .seg-ctl { display: flex; background: var(--panel); border-radius: 8px; padding: 3px; box-shadow: var(--shadow); }
+  .seg-ctl span { padding: 5px 12px; border-radius: 6px; font-weight: 500; font-size: 13px; color: var(--ink-muted); }
+  .seg-ctl span.on { background: rgb(6 214 160 / 18%); color: var(--ink); font-weight: 600; }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr) 156px 156px; gap: 12px; align-items: start; }
+  .col { border-radius: 14px; padding: 10px; min-height: 640px; }
+  .col-h { padding: 6px 6px 12px; }
+  .col-h .top { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .col-h .top .count { font: 600 11px "JetBrains Mono"; background: var(--panel); border-radius: 8px; padding: 0 7px; }
+  .col-h .v { font: 600 18px/24px "JetBrains Mono", monospace; margin-top: 10px; }
+  .col-h .e { font: 12px/16px "JetBrains Mono", monospace; color: var(--ink-muted); }
+  .col-h .share { height: 4px; border-radius: 2px; background: rgb(255 255 255 / 70%); margin-top: 10px; overflow: hidden; }
+  .col-h .share i { display: block; height: 100%; border-radius: 2px; }
+  .card { background: var(--panel); border-radius: 10px; padding: 14px; margin-bottom: 8px; box-shadow: var(--shadow); }
+  .card .v { font: 600 16px/22px "JetBrains Mono", monospace; display: flex; justify-content: space-between; align-items: center; }
+  .card .nm { font-weight: 600; margin-top: 6px; }
+  .card .org { font-size: 13px; color: var(--ink-muted); }
+  .card .meter { height: 4px; background: #EDF2F3; border-radius: 2px; margin: 12px 0 8px; overflow: hidden; }
+  .card .meter i { display: block; height: 100%; border-radius: 2px; }
+  .card .ft { white-space: nowrap; display: flex; justify-content: space-between; align-items: center; font: 12px "JetBrains Mono"; color: var(--ink-muted); }
+  .card .ft .late { color: var(--raspberry-dark); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .card.hover { box-shadow: 0 8px 20px rgb(7 59 76 / 12%); transform: translateY(-2px); }
+  .ini { width: 24px; height: 24px; border-radius: 50%; background: var(--page); font: 600 10px "Instrument Sans"; display: grid; place-items: center; color: var(--ink); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font: 600 11px/18px "Instrument Sans"; padding: 0 7px; border-radius: 6px; background: rgb(239 71 111 / 16%); color: var(--raspberry-dark); }
+  .mini-card { background: var(--panel); border-radius: 8px; padding: 9px 11px; margin-bottom: 6px; box-shadow: var(--shadow); }
+  .mini-card .nm { font-weight: 600; font-size: 13px; line-height: 18px; }
+  .mini-card .row { display: flex; justify-content: space-between; font: 12px "JetBrains Mono"; color: var(--ink-muted); margin-top: 2px; }
+  .mini-card .row b { color: var(--ink); font-weight: 600; }
+  .add-row { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 10px; color: var(--ink-muted); font-weight: 600; font-size: 13px; background: rgb(255 255 255 / 55%); }
+</style>
+</head>
+<body>
+
+<p class="caption"><b>Mockup B · Focus</b> — Dashboard</p>
+<div class="screen">
+  <nav class="side" id="side1"></nav>
+  <main class="main">
+    <div class="head">
+      <div><div class="eyebrow">Monday 7 December</div><h1>Dashboard</h1></div>
+      <div class="btns"><button class="btn sec"><i data-lucide="pen-line"></i>Log activity</button><button class="btn"><i data-lucide="plus"></i>New deal</button></div>
+    </div>
+
+    <div class="grid">
+      <section class="panel hero">
+        <div>
+          <div class="label">Revenue won this month</div>
+          <div class="big">$48,500</div>
+          <div class="cur">USD · 2 deals won</div>
+          <div class="up"><i data-lucide="trending-up" style="width:14px;height:14px"></i>+28% on November</div>
+          <p class="quote">Good morning. Here's how sales are going.</p>
+        </div>
+        <div id="rev"></div>
+      </section>
+      <div class="mini" id="mini"></div>
+
+      <section class="panel" style="grid-column: span 12">
+        <h2>Open pipeline by stage <small>Click a stage to open the Pipeline · USD</small></h2>
+        <div class="strip" id="strip"></div>
+        <div class="strip-foot"><span>15 open deals · <b>$351,000</b> USD · <b>$139,700</b> USD expected</span><span>3 late deals worth <b style="color:var(--raspberry-dark)">$78,000</b> USD</span></div>
+      </section>
+
+      <section class="panel" style="grid-column: span 5">
+        <h2>Sales funnel <small>Value reaching each stage · USD</small></h2>
+        <div id="funnel"></div>
+      </section>
+      <section class="panel" style="grid-column: span 7">
+        <h2>Deals won and lost <small><span style="display:inline-flex;gap:14px"><span><i class="dot" style="background:#06D6A0"></i> Won</span><span><i class="dot" style="background:#7D9AA4"></i> Lost</span></span></small></h2>
+        <div id="wl"></div>
+      </section>
+
+      <section class="panel" style="grid-column: span 7">
+        <h2>Follow-ups <small>8 open</small></h2>
+        <div class="tabs"><span class="tab on alert">Overdue <span class="c">3</span></span><span class="tab">Today <span class="c">1</span></span><span class="tab">Next 7 days <span class="c">2</span></span><span class="tab">Later <span class="c">2</span></span></div>
+        <div id="tasks"></div>
+      </section>
+      <section class="panel" style="grid-column: span 5">
+        <h2>Recent activity <small>Last 15</small></h2>
+        <div class="feed" id="feed"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<p class="caption"><b>Mockup B · Focus</b> — Pipeline (hovering a card in Proposal)</p>
+<div class="screen">
+  <nav class="side" id="side2"></nav>
+  <main class="main">
+    <div class="head">
+      <div><div class="eyebrow">15 open deals</div><h1>Pipeline</h1></div>
+      <div class="totals">
+        <div><div class="label">Open deals</div><div class="n">$351,000 <small>USD</small></div></div>
+        <div><div class="label">Expected revenue</div><div class="n">$139,700 <small>USD</small></div></div>
+        <button class="btn"><i data-lucide="plus"></i>New deal</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search"><i data-lucide="search" style="width:16px;height:16px"></i>Search deals</div>
+      <div class="seg-ctl"><span class="on">All deals</span><span>Late only</span></div>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<script>
+  const navItems = [["layout-dashboard", "Dashboard"], ["building-2", "Organizations", 10], ["users", "Contacts", 25], ["handshake", "Deals", 25], ["kanban", "Pipeline"]];
+  const side = (on) => `<div class="brand"><span class="mark">${icon("check", 15)}</span>Accountable</div>` +
+    navItems.map(([i, n, c]) => `<a class="nav ${n === on ? "on" : ""}">${icon(i, 18)}${n}${c ? `<span class="count">${c}</span>` : ""}</a>`).join("") +
+    `<div class="help"><b>3 follow-ups overdue</b>The oldest is from 2 Dec.</div>`;
+  side1.innerHTML = side("Dashboard");
+  side2.innerHTML = side("Pipeline");
+
+  rev.innerHTML = revenueSVG({ w: 560, h: 300, labelLast: true, pad: { l: 48, r: 12, t: 16, b: 26 } });
+
+  const minis = [
+    ["Open pipeline", "$351,000", "USD", "15 open deals", "layers", "rgb(17 138 178 / 14%)", "#0B6A8A"],
+    ["Expected revenue", "$139,700", "USD", "+9% on November", "target", "rgb(255 193 69 / 26%)", "#8A5A00"],
+    ["Deals won this month", "2", "", "Same as November", "trophy", "rgb(6 214 160 / 18%)", "#04785A"],
+  ];
+  mini.innerHTML = minis.map(([l, v, c, d, ic, bg, fg]) => `<section class="panel"><div><div class="label">${l}</div>
+    <div class="fig">${v}<small>${c}</small></div><div class="label" style="letter-spacing:0">${d}</div></div>
+    <span class="ic" style="background:${bg};color:${fg}">${icon(ic, 22)}</span></section>`).join("");
+
+  const open = ["new", "qualified", "proposal", "negotiation"];
+  strip.innerHTML = open.map((k) => { const s = stageOf(k); const v = sum(MOCK.deals[k]); const white = k === "qualified";
+    return `<div class="seg" style="flex:${v};background:${s.color};color:${white ? "#fff" : "#073B4C"}">
+      <div class="nm"><span>${s.name}</span><span class="mono" style="font-weight:500">${MOCK.deals[k].length} deals</span></div>
+      <div><div class="v">${usd(v)}</div><div class="e">${usd(expected(k))} expected · ${s.prob}%</div></div></div>`; }).join("");
+
+  // Stepped funnel: vertical columns shrinking, with conversion between steps.
+  (() => {
+    const w = 460, h = 250, base = 210, maxH = 170, colW = 64, gap = (w - colW * 5) / 4;
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Sales funnel">`;
+    MOCK.funnel.forEach((f, i) => { const st = stageOf(f.stage); const hh = (f.value / MOCK.funnel[0].value) * maxH; const x = i * (colW + gap);
+      if (i) { const prev = MOCK.funnel[i - 1].value; const ph = (prev / MOCK.funnel[0].value) * maxH;
+        s += `<path d="M${x - gap} ${base - ph} L${x} ${base - hh} L${x} ${base} L${x - gap} ${base} Z" fill="${st.color}" opacity=".18"/>`;
+        s += `<text x="${x - gap / 2}" y="${base + 18}" text-anchor="middle" class="axis" style="font-weight:600;fill:#073B4C">${Math.round((f.value / prev) * 100)}%</text>`; }
+      s += `<rect x="${x}" y="${base - hh}" width="${colW}" height="${hh}" rx="6" fill="${st.color}"/>`;
+      s += `<text x="${x + colW / 2}" y="${base - hh - 8}" text-anchor="middle" class="axis" style="font-weight:600;fill:#073B4C">${short(f.value)}</text>`;
+      s += `<text x="${x + colW / 2}" y="${h - 4}" text-anchor="middle" style="font:500 12px 'Instrument Sans';fill:#073B4C">${st.name}</text>`; });
+    funnel.innerHTML = s + "</svg>";
+  })();
+
+  // Diverging won/lost: won above the axis, lost below.
+  (() => {
+    const w = 640, h = 250, pad = { l: 30, r: 8 }, mid = 140, unit = 30, slot = (w - pad.l - pad.r) / 12, bw = 22;
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Deals won and lost by month">`;
+    [3, 2, 1].forEach((v) => (s += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${mid - v * unit}" y2="${mid - v * unit}" stroke="#EDF2F3"/><text x="${pad.l - 8}" y="${mid - v * unit + 4}" text-anchor="end" class="axis">${v}</text>`));
+    [1, 2].forEach((v) => (s += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${mid + v * unit}" y2="${mid + v * unit}" stroke="#EDF2F3"/><text x="${pad.l - 8}" y="${mid + v * unit + 4}" text-anchor="end" class="axis">${v}</text>`));
+    MOCK.months.forEach((m, i) => { const x = pad.l + slot * i + (slot - bw) / 2; const wv = MOCK.wonByMonth[i], lv = MOCK.lostByMonth[i];
+      s += `<rect x="${x}" y="${mid - wv * unit}" width="${bw}" height="${wv * unit - 1.5}" rx="4" fill="#06D6A0"/>`;
+      if (lv) s += `<rect x="${x}" y="${mid + 1.5}" width="${bw}" height="${lv * unit - 1.5}" rx="4" fill="#7D9AA4"/>`;
+      s += `<text x="${x + bw / 2}" y="${h - 4}" text-anchor="middle" class="axis">${m}</text>`; });
+    s += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${mid}" y2="${mid}" stroke="#073B4C" stroke-opacity=".35"/>`;
+    wl.innerHTML = s + "</svg>";
+  })();
+
+  tasks.innerHTML = MOCK.followUps.filter((f) => f.group === "Overdue").map((f, i) => `<div class="task"><span class="box"></span>
+    <div><div class="t">${f.text}</div><div class="m">${icon(f.type, 13)}<span>${f.type === "phone" ? "Call" : "Email"} for</span><a>${f.for}</a></div></div>
+    <span class="d">${icon("clock", 12)}${f.date} · ${[5, 3, 2][i]} days late</span></div>`).join("") +
+    `<div class="task" style="grid-template-columns:1fr"><span class="label" style="letter-spacing:0">Ticking a box shows "Marked done. Undo" for 5 seconds.</span></div>`;
+
+  feed.innerHTML = MOCK.recent.slice(0, 6).map((a) => { const sc = a.type === "arrow-right-left";
+    return `<div class="it"><span class="chip" style="${sc ? "background:rgb(6 214 160 / 18%)" : ""}">${icon(a.type, 14)}</span>
+    <div><div class="t">${a.text}</div><div class="m"><a>${a.for}</a> · ${a.when}</div></div></div>`; }).join("");
+
+  // Board
+  const tint = { new: "rgb(205 216 219 / 55%)", qualified: "rgb(17 138 178 / 12%)", proposal: "rgb(255 193 69 / 20%)", negotiation: "rgb(247 140 107 / 18%)", won: "rgb(6 214 160 / 15%)", lost: "rgb(125 154 164 / 18%)" };
+  const total = 351000;
+  board.innerHTML = MOCK.stages.map((s) => { const k = s.key; const list = MOCK.deals[k]; const closed = k === "won" || k === "lost";
+    const head = `<div class="col-h"><div class="top"><i class="dot" style="background:${s.color}"></i>${s.name}<span class="count">${list.length}</span></div>
+      <div class="v" ${closed ? 'style="font-size:15px"' : ""}>${usd(sum(list))}</div><div class="e">${closed ? "Closed" : usd(expected(k)) + " expected"}</div>
+      ${closed ? "" : `<div class="share"><i style="width:${(sum(list) / total) * 100}%;background:${s.color}"></i></div>`}</div>`;
+    const cards = closed
+      ? list.map((d) => `<div class="mini-card"><div class="nm">${d.name}</div><div class="row"><b>${short(d.value)}</b><span>${d.close.replace(" 2026", "")}</span></div></div>`).join("")
+      : `<div class="add-row" style="margin-bottom:8px">${icon("plus", 14)}Add deal</div>` + list.map((d, i) => `<div class="card ${k === "proposal" && i === 0 ? "hover" : ""}"><div class="v">${usd(d.value)}${d.late ? `<span class="badge">${icon("clock", 12)}Late</span>` : `<span class="ini">${d.who || "–"}</span>`}</div>
+          <div class="nm">${d.name}</div><div class="org">${d.org}</div>
+          <div class="meter"><i style="width:${s.prob}%;background:${s.color}"></i></div>
+          <div class="ft"><span>${s.prob}%</span><span class="${d.late ? "late" : ""}">${d.close}</span></div></div>`).join("");
+    return `<div class="col" style="background:${tint[k]}">${head}${cards}</div>`; }).join("");
+
+  lucide.createIcons();
+</script>
+</body>
+</html>
