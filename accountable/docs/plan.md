@@ -75,7 +75,7 @@ Nothing exists yet except `docs/`, `.claude/`, `assets/`, `course/` and `README.
 
 Each phase ends with its tests passing, `npm test` green, the app checked in the browser where there is something to see, a `docs/STATUS.md` entry and a commit.
 
-### Phase 0: Skeleton and commands
+### Phase 0: Skeleton and commands ✅
 
 1. Root `package.json` with the workspace and scripts; `pyproject.toml` via `uv init` / `uv add`; `.gitignore`.
 2. Minimal FastAPI app with `GET /api/health`; minimal Vite app that calls it.
@@ -84,7 +84,7 @@ Each phase ends with its tests passing, `npm test` green, the app checked in the
 
 Done when: on Windows (and the commands contain nothing shell-specific for Mac/Linux), a clean clone runs with `npm install`, `uv sync`, `npm run dev`, and `npm test` passes.
 
-### Phase 1: Data model, rules and seed (backend only)
+### Phase 1: Data model, rules and seed (backend only) ✅
 
 1. `config.py`, `stages.py`, `db.py` with all four tables, FK actions and the check constraint.
 2. `services.py`: stage change, new deal, board move, deletes, delete impact, timelines, follow-ups, enrichments.
@@ -93,7 +93,7 @@ Done when: on Windows (and the commands contain nothing shell-specific for Mac/L
 
 Done when: every rule in spec §3 has a passing test, and the seed produces the counts in spec §9.
 
-### Phase 2: API
+### Phase 2: API ✅
 
 1. `schemas.py` and `errors.py` with plain-words messages.
 2. Routers for organizations, contacts, deals (with `/move`), activities (with `/done`), delete impact, timelines, meta.
@@ -102,7 +102,7 @@ Done when: every rule in spec §3 has a passing test, and the seed produces the 
 
 Done when: every endpoint in spec §4 is covered, and the dashboard figures match hand-worked figures for a small fixed data set.
 
-### Phase 3: Frontend foundation
+### Phase 3: Frontend foundation ✅
 
 1. Tokens, fonts via `@fontsource`, global styles, focus ring, skip link (load the `brand` skill first).
 2. `lib/` helpers with unit tests.
@@ -111,7 +111,7 @@ Done when: every endpoint in spec §4 is covered, and the dashboard figures matc
 
 Done when: every route opens from the sidebar by keyboard, and stopping the backend shows the banner.
 
-### Phase 4: Tables, forms and deletes
+### Phase 4: Tables, forms and deletes ✅
 
 1. `DataTable` with search, sort, empty and no-match states, row count.
 2. Side-panel forms with React Hook Form + Zod, comboboxes, money input, server error mapping, focus to the first bad field.
@@ -120,7 +120,7 @@ Done when: every route opens from the sidebar by keyboard, and stopping the back
 
 Done when: success criteria 2, 3 (filter part) and 8 pass in e2e.
 
-### Phase 5: Record pages, timelines and activities
+### Phase 5: Record pages, timelines and activities ✅
 
 1. Organization, contact and deal pages with their linked records and pre-filled "Add" buttons.
 2. Timeline component; activity form (fixed "For" on a record page, searchable on the dashboard); edit, delete, done.
@@ -128,7 +128,7 @@ Done when: success criteria 2, 3 (filter part) and 8 pass in e2e.
 
 Done when: success criteria 3 and 5 pass in e2e, including a deal activity showing on its main contact's timeline.
 
-### Phase 6: Pipeline board
+### Phase 6: Pipeline board ✅
 
 1. Columns with tints, figures and share bars; cards with probability bar and Late badge; compact Won and Lost columns.
 2. dnd-kit across and within columns, optimistic update and rollback, keyboard moves with announcements.
@@ -136,7 +136,7 @@ Done when: success criteria 3 and 5 pass in e2e, including a deal activity showi
 
 Done when: success criterion 4 passes in e2e, with mouse and with keyboard, and the order holds after a reload.
 
-### Phase 7: Dashboard
+### Phase 7: Dashboard ✅
 
 1. Revenue hero with line chart, three figure tiles.
 2. Pipeline-by-stage blocks (link to the board), funnel, won/lost bars, each with a hidden data table.
@@ -145,7 +145,7 @@ Done when: success criterion 4 passes in e2e, with mouse and with keyboard, and 
 
 Done when: success criteria 1 and 6 pass in e2e, and the screen matches the chosen mockup by eye.
 
-### Phase 8: Polish and acceptance
+### Phase 8: Polish and acceptance ✅ (except the hand walk-through in Chrome, criterion 10)
 
 1. Accessibility pass: keyboard through every screen, labels, contrast of every token pair in use, `aria-sort`, dialog focus return.
 2. Empty, error and loading states on every screen; console clean on every screen.

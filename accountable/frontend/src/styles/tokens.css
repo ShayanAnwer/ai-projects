@@ -1,0 +1,39 @@
+/* Colour tokens, type and shape (spec section 6). */
+:root {
+  --ink: #073b4c;
+  --ink-muted: rgb(7 59 76 / 70%);
+  --ink-faint: rgb(7 59 76 / 45%);
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --line: #edf2f3;
+
+  --sea-green: #06d6a0;
+  --sea-green-dark: #04785a;
+  --marigold: #ffc145;
+  --marigold-dark: #8a5a00;
+  --coral: #f78c6b;
+  --coral-dark: #a3401f;
+  --cerulean: #118ab2;
+  --cerulean-dark: #0b6a8a;
+  --raspberry: #ef476f;
+  --raspberry-dark: #c0244b;
+  --sea-mist: #cdd8db;
+  --neutral: #7d9aa4;
+  --neutral-dark: #4a6670;
+
+  --sea-green-tint: rgb(6 214 160 / 18%);
+  --cerulean-tint: rgb(17 138 178 / 14%);
+  --marigold-tint: rgb(255 193 69 / 26%);
+  --raspberry-tint: rgb(239 71 111 / 14%);
+
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-panel: 12px;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --shadow: 0 1px 2px rgb(7 59 76 / 6%);
+  --shadow-lift: 0 8px 20px rgb(7 59 76 / 12%);
+  --focus: 2px solid var(--cerulean-dark);
+}

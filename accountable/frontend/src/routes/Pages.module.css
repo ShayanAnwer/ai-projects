@@ -1,0 +1,12 @@
+.recordGrid { display: grid; grid-template-columns: minmax(300px, 1fr) 2fr; gap: 16px; align-items: start; }
+.stack { display: grid; gap: 16px; }
+.rowLinks { list-style: none; margin: 0; padding: 0; }
+.rowLinks li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.rowLinks li:first-child { border-top: 0; }
+.rowLinks .sub { font-size: 12px; color: var(--ink-muted); }
+.rowActions { display: flex; gap: 2px; justify-content: flex-end; }
+.nameLink { font-weight: 600; color: var(--ink); }
+.none { color: var(--ink-muted); font-style: italic; }
+.figure { font: 600 20px/28px var(--font-mono); }
+.closeCell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.stageSelect { width: auto; height: 30px; padding: 0 8px; }

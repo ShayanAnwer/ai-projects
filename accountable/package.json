@@ -1,0 +1,27 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Accountable: a sales CRM (MVP)",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently --names backend,frontend --prefix-colors green,cyan --kill-others-on-fail \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "uv run uvicorn accountable.main:app --port 8000 --reload --reload-dir backend/accountable",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "seed": "uv run python -m accountable.seed",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest",
+    "test:frontend": "npm run test --workspace frontend",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0"
+  }
+}

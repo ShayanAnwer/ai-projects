@@ -1,0 +1,149 @@
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { formatMoney, formatMoneyShort } from '../../lib/money'
+import { stage } from '../../lib/stages'
+import type { FunnelColumn, RevenuePoint, WonLostPoint } from './chartData'
+
+const AXIS = { fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fill: 'rgb(7 59 76 / 60%)' }
+const tooltipStyle = {
+  contentStyle: { borderRadius: 8, border: 0, boxShadow: '0 8px 20px rgb(7 59 76 / 15%)', fontFamily: 'Instrument Sans', fontSize: 13 },
+  labelStyle: { fontWeight: 600, color: '#073B4C' },
+}
+
+/** A visually hidden table with the chart's figures, for screen readers. */
+export function HiddenTable({ caption, head, rows }: { caption: string; head: string[]; rows: (string | number)[][] }) {
+  return (
+    <table className="visually-hidden">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          {head.map((h) => (
+            <th key={h} scope="col">
+              {h}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={String(r[0])}>
+            {r.map((c, i) => (i === 0 ? <th key={i} scope="row">{c}</th> : <td key={i}>{c}</td>))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+export function RevenueChart({ data }: { data: RevenuePoint[] }) {
+  const last = data.length - 1
+  return (
+    <>
+      <div aria-hidden="true" style={{ width: '100%', height: 250 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart accessibilityLayer={false} data={data} margin={{ top: 34, right: 16, left: 4, bottom: 0 }}>
+            <defs>
+              <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#06D6A0" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="#06D6A0" stopOpacity={0.02} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke="#EDF2F3" />
+            <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
+            <YAxis tick={AXIS} axisLine={false} tickLine={false} width={48} tickFormatter={(v: number) => formatMoneyShort(v * 100)} />
+            <Tooltip {...tooltipStyle} formatter={(v) => [`${formatMoney(Number(v) * 100)} USD`, 'Won']} />
+            <Area type="monotone" dataKey="won" stroke="#06D6A0" strokeWidth={2.5} fill="url(#revenue-fill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false}>
+              <LabelList
+                dataKey="won"
+                content={(props) => {
+                  const { x, y, index, value } = props as { x: number; y: number; index: number; value: number }
+                  if (index !== last) return null
+                  const text = `${formatMoney(value * 100)} USD`
+                  const w = text.length * 7.2 + 16
+                  return (
+                    <g>
+                      <circle cx={x} cy={y} r={4.5} fill="#06D6A0" stroke="#fff" strokeWidth={2} />
+                      <rect x={x - w + 8} y={y - 32} width={w} height={22} rx={6} fill="#073B4C" />
+                      <text x={x - w / 2 + 8} y={y - 17} textAnchor="middle" fill="#fff" style={{ font: '600 12px JetBrains Mono, monospace' }}>
+                        {text}
+                      </text>
+                    </g>
+                  )
+                }}
+              />
+            </Area>
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      <HiddenTable caption="Revenue won by month, USD" head={['Month', 'Revenue won']} rows={data.map((d) => [d.label, `${formatMoney(d.wonCents)} USD`])} />
+    </>
+  )
+}
+
+export function WonLostChart({ data }: { data: WonLostPoint[] }) {
+  const max = Math.max(1, ...data.map((d) => Math.max(d.won, -d.lost)))
+  return (
+    <>
+      <div aria-hidden="true" style={{ width: '100%', height: 240 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart accessibilityLayer={false} data={data} stackOffset="sign" margin={{ top: 8, right: 8, left: -16, bottom: 0 }} barCategoryGap="30%">
+            <CartesianGrid vertical={false} stroke="#EDF2F3" />
+            <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
+            <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} domain={[-max, max]} tickFormatter={(v: number) => String(Math.abs(v))} />
+            <Tooltip {...tooltipStyle} cursor={{ fill: 'rgb(240 244 245 / 70%)' }} formatter={(v, name) => [Math.abs(Number(v)), name === 'won' ? 'Won' : 'Lost']} />
+            <ReferenceLine y={0} stroke="#073B4C" strokeOpacity={0.35} />
+            <Bar dataKey="won" stackId="a" fill="#06D6A0" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="lost" stackId="a" fill="#7D9AA4" radius={[0, 0, 4, 4]} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <HiddenTable caption="Deals won and lost by month" head={['Month', 'Won', 'Lost']} rows={data.map((d) => [d.label, d.won, -d.lost])} />
+    </>
+  )
+}
+
+/** Stepped funnel: a column per stage, height by value, joined by a faint band with the conversion. */
+export function FunnelChart({ columns }: { columns: FunnelColumn[] }) {
+  const w = 460
+  const h = 250
+  const base = 205
+  const maxH = 165
+  const colW = 64
+  const gap = (w - colW * columns.length) / Math.max(1, columns.length - 1)
+  return (
+    <>
+      <svg viewBox={`0 0 ${w} ${h}`} width="100%" aria-hidden="true">
+        {columns.map((c, i) => {
+          const s = stage(c.stage)
+          const hh = Math.max(c.share * maxH, c.value_cents ? 3 : 0)
+          const x = i * (colW + gap)
+          const prev = columns[i - 1]
+          const ph = prev ? Math.max(prev.share * maxH, prev.value_cents ? 3 : 0) : 0
+          return (
+            <g key={c.stage}>
+              {prev ? (
+                <>
+                  <path d={`M${x - gap} ${base - ph} L${x} ${base - hh} L${x} ${base} L${x - gap} ${base} Z`} fill={s.color} opacity={0.2} />
+                  <text x={x - gap / 2} y={base + 18} textAnchor="middle" style={{ ...AXIS, fontWeight: 600, fill: '#073B4C' }}>
+                    {c.conversion_pct === null ? '–' : `${c.conversion_pct}%`}
+                  </text>
+                </>
+              ) : null}
+              <rect x={x} y={base - hh} width={colW} height={hh} rx={6} fill={s.color} />
+              <text x={x + colW / 2} y={base - hh - 8} textAnchor="middle" style={{ ...AXIS, fontWeight: 600, fill: '#073B4C' }}>
+                {formatMoneyShort(c.value_cents)}
+              </text>
+              <text x={x + colW / 2} y={h - 4} textAnchor="middle" style={{ font: '500 12px Instrument Sans, sans-serif', fill: '#073B4C' }}>
+                {s.label}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+      <HiddenTable
+        caption="Sales funnel: value reaching each stage, USD"
+        head={['Stage', 'Value reached', 'Deals', 'Conversion from the stage before']}
+        rows={columns.map((c) => [stage(c.stage).label, `${formatMoney(c.value_cents)} USD`, c.count, c.conversion_pct === null ? '—' : `${c.conversion_pct}%`])}
+      />
+    </>
+  )
+}

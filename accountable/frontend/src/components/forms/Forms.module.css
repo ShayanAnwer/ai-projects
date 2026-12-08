@@ -1,0 +1,60 @@
+.overlay { position: fixed; inset: 0; background: rgb(7 59 76 / 28%); z-index: 40; }
+.sheet {
+  position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(460px, calc(100vw - 24px)); z-index: 41;
+  background: var(--panel); border-radius: 14px; box-shadow: 0 16px 40px rgb(7 59 76 / 20%);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sheet:focus { outline: none; }
+.sheetHead { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 8px; }
+.sheetHead h2 { font-size: 20px; line-height: 28px; }
+.sheetBody { padding: 8px 24px 24px; overflow-y: auto; flex: 1; }
+.form { display: grid; gap: 16px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row > * { min-width: 0; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
+.fieldLabel { font-weight: 600; font-size: 13px; }
+.required { font-weight: 500; color: var(--ink-muted); }
+.hint { font-size: 12px; color: var(--ink-muted); }
+.error { display: flex; align-items: center; gap: 6px; color: var(--raspberry-dark); font-size: 13px; font-weight: 500; }
+.error svg { width: 14px; height: 14px; flex: none; }
+.formError { background: var(--raspberry-tint); color: var(--raspberry-dark); border-radius: var(--radius-control); padding: 10px 12px; font-weight: 500; }
+.footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; box-shadow: 0 -1px 0 var(--line); }
+.money { display: flex; align-items: center; border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--sea-mist); height: 36px; padding: 0 12px; gap: 6px; }
+.money:focus-within { outline: var(--focus); }
+.money[data-invalid='true'] { box-shadow: inset 0 0 0 1.5px var(--raspberry-dark); }
+.money input { border: 0; outline: none; flex: 1; min-width: 0; width: 100%; height: 100%; background: transparent; font-family: var(--font-mono); }
+.money span { color: var(--ink-muted); font-family: var(--font-mono); font-size: 13px; }
+.radios { display: flex; gap: 8px; }
+.radios label {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px var(--sea-mist); cursor: pointer; font-weight: 500;
+}
+.radios label:has(input:checked) { background: var(--sea-green-tint); box-shadow: inset 0 0 0 1.5px var(--sea-green-dark); font-weight: 600; }
+.radios label:has(input:focus-visible) { outline: var(--focus); outline-offset: 2px; }
+.radios input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.radios svg { width: 15px; height: 15px; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.check input { width: 16px; height: 16px; accent-color: var(--sea-green-dark); }
+.fixed { background: var(--page); border-radius: var(--radius-control); padding: 8px 12px; font-weight: 500; }
+
+/* Combobox */
+.comboTrigger {
+  width: 100%; height: 36px; border: 0; border-radius: var(--radius-control); background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--sea-mist); padding: 0 10px 0 12px; display: flex; align-items: center; gap: 8px;
+  text-align: left; cursor: pointer;
+}
+.comboTrigger[aria-invalid='true'] { box-shadow: inset 0 0 0 1.5px var(--raspberry-dark); }
+.comboTrigger span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comboTrigger .placeholder { color: var(--ink-muted); }
+.comboTrigger svg { width: 16px; height: 16px; color: var(--ink-muted); flex: none; }
+.popover {
+  z-index: 60; width: var(--radix-popover-trigger-width); background: var(--panel); border-radius: 10px;
+  box-shadow: 0 12px 32px rgb(7 59 76 / 18%), 0 0 0 1px var(--line); overflow: hidden;
+}
+.popover [cmdk-input] { width: 100%; border: 0; outline: none; height: 40px; padding: 0 12px; box-shadow: 0 1px 0 var(--line); }
+.popover [cmdk-list] { max-height: 260px; overflow-y: auto; padding: 4px; }
+.popover [cmdk-group-heading] { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-muted); padding: 8px 8px 4px; text-transform: uppercase; }
+.popover [cmdk-item] { padding: 7px 8px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.popover [cmdk-item][data-selected='true'] { background: var(--page); }
+.popover [cmdk-item] small { color: var(--ink-muted); margin-left: auto; }
+.popover [cmdk-empty] { padding: 12px; color: var(--ink-muted); }
