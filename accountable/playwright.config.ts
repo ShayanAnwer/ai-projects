@@ -39,11 +39,13 @@ export default defineConfig({
       },
     },
     {
-      // --bypass-lock lets this run alongside your own `npm run dev`.
-      command: 'npm run dev --workspace frontend -- --bypass-lock',
+      // A production build served by `vite preview`, not the dev server: no file
+      // watcher or on-demand compiling, which crashed now and then mid-run on Windows.
+      // It builds into frontend/dist-e2e and runs alongside your own `npm run dev`.
+      command: 'npm run serve:e2e --workspace frontend',
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: false,
-      timeout: 60_000,
+      timeout: 120_000,
       env: {
         VITE_PORT: String(WEB_PORT),
         VITE_API_PORT: String(API_PORT),

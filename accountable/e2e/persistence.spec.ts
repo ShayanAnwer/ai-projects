@@ -34,7 +34,6 @@ test('changes survive a reload and a backend restart; npm run seed brings the sa
     server = spawn('uv', ['run', 'uvicorn', 'accountable.main:app', '--port', '8101'], {
       cwd: root,
       env: { ...process.env, ACCOUNTABLE_DB_PATH: dbPath, ACCOUNTABLE_TODAY: '2026-12-10' },
-      shell: process.platform === 'win32',
     })
     await waitFor('http://127.0.0.1:8101/api/health')
     const names = ((await (await fetch('http://127.0.0.1:8101/api/organizations')).json()) as { name: string }[]).map((o) => o.name)

@@ -13,10 +13,21 @@ npm run dev      # backend on http://localhost:8000, app on http://localhost:517
 Open http://localhost:5173. The first start creates `backend/data/accountable.db` with sample data.
 
 - `npm run seed`: wipe the database and put the sample data back.
-- `npm test`: backend tests (pytest), then frontend unit tests (Vitest), then end-to-end tests (Playwright); stops at the first suite that fails. The end-to-end tests use their own ports (5174 and 8100) and a temporary database, so they can run while `npm run dev` is running, and never touch your data.
+- `npm test`: backend tests (pytest), then frontend unit tests (Vitest), then end-to-end tests (Playwright); stops at the first suite that fails. The end-to-end tests use their own ports (5174 and 8100), a temporary database and a production build of the frontend (in `frontend/dist-e2e`), so they can run while `npm run dev` is running, and never touch your data.
 - If port 5173 or 8000 is taken, stop whatever is using it (often an earlier `npm run dev`) and try again.
 
 ## Log
+
+- 2026-12-08: **Compared with mockup B (Playwright screenshots at 1440 px) and fixed what differed.**
+  - Revenue chart: straight segments in place of the smoothed curve, which overshot the real figures (it swung below $0 around September). Also a 3 px line, gridlines at $0/20k/40k/60k, the mockup's larger end dot, and the month's label above and to the left of the point, lifted clear of any higher point under it.
+  - Deals won and lost: bars rounded at both ends, and no "0" at the baseline.
+  - Kept on purpose: the darker Qualified blue (for contrast), 11 px axis text (the mockup's only looks smaller because its SVG is scaled down), 15 recent activities (the spec says 15; the mockup showed 6), and the sidebar sized to the window and fixed in place (it fills the height, as in the mockup).
+
+- 2026-12-08: **`npm test` made reliable.**
+  - Checked that `npm test` runs pytest, Vitest and Playwright and exits non-zero when any test fails (tried with a deliberately failing backend test and a failing Vitest test). Added a Testing section to `AGENTS.md`.
+  - The end-to-end tests now run against a production build served by `vite preview` (`npm run serve:e2e` in `frontend/`), not the dev server. The dev server crashed now and then partway through a run on Windows (exit code 0xC0000409), which failed every test after it. The suite is also faster: about 1.6 minutes, down from 2.7–3.3.
+  - Fixed a bug: deleting an activity sometimes showed no "Activity deleted." toast. The toast was in a `mutate` callback owned by the deleted timeline row, and TanStack Query skips those callbacks once the refetch has unmounted the row. It now uses `mutateAsync`.
+  - Removed `shell: true` from the backend restart in `e2e/persistence.spec.ts` (`uv` is an .exe), which cleared Node's DEP0190 warning.
 
 - 2026-12-08: **Phase 8, polish and acceptance.**
   - The axe check (WCAG 2.1 AA) passes on every screen, a form with errors and a delete dialog. Fixes made along the way:
@@ -53,7 +64,7 @@ Open http://localhost:5173. The first start creates `backend/data/accountable.db
     - keyboard, states (backend unreachable, empty lists, missing records)
     - accessibility
   - Every end-to-end test starts from fresh seed data, with the date fixed to 10 Dec 2026.
-  - The end-to-end Vite server runs with `--bypass-lock`, because Vite 8 otherwise refuses to start a second server alongside `npm run dev`.
+  - The end-to-end frontend runs with `--bypass-lock`, because Vite 8 otherwise refuses to start a second server alongside `npm run dev`.
 - 2026-12-08: **Phase 7, dashboard.**
   - The revenue hero with its line chart, and three tiles.
   - Pipeline by stage, linking to the board.

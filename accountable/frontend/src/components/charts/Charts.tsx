@@ -36,11 +36,14 @@ export function HiddenTable({ caption, head, rows }: { caption: string; head: st
 
 export function RevenueChart({ data }: { data: RevenuePoint[] }) {
   const last = data.length - 1
+  // Where each point lands, filled in as LabelList draws them in order, so the
+  // current month's label can sit clear of any higher point it would cover.
+  const points: { x: number; y: number }[] = []
   return (
     <>
       <div aria-hidden="true" style={{ width: '100%', height: 250 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart accessibilityLayer={false} data={data} margin={{ top: 34, right: 16, left: 4, bottom: 0 }}>
+          <AreaChart accessibilityLayer={false} data={data} margin={{ top: 46, right: 16, left: 4, bottom: 0 }}>
             <defs>
               <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#06D6A0" stopOpacity={0.35} />
@@ -49,21 +52,26 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
             </defs>
             <CartesianGrid vertical={false} stroke="#EDF2F3" />
             <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
-            <YAxis tick={AXIS} axisLine={false} tickLine={false} width={48} tickFormatter={(v: number) => formatMoneyShort(v * 100)} />
+            <YAxis tick={AXIS} axisLine={false} tickLine={false} width={48} tickCount={4} tickFormatter={(v: number) => formatMoneyShort(v * 100)} />
             <Tooltip {...tooltipStyle} formatter={(v) => [`${formatMoney(Number(v) * 100)} USD`, 'Won']} />
-            <Area type="monotone" dataKey="won" stroke="#06D6A0" strokeWidth={2.5} fill="url(#revenue-fill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false}>
+            {/* Straight segments, as in the mockup: a smoothed curve overshoots the real figures. */}
+            <Area type="linear" dataKey="won" stroke="#06D6A0" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" fill="url(#revenue-fill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false}>
               <LabelList
                 dataKey="won"
                 content={(props) => {
                   const { x, y, index, value } = props as { x: number; y: number; index: number; value: number }
+                  points[index] = { x, y }
                   if (index !== last) return null
                   const text = `${formatMoney(value * 100)} USD`
                   const w = text.length * 7.2 + 16
+                  // Above and to the left of the point, as in the mockup, and above the line under it.
+                  const left = x - w - 6
+                  const top = Math.min(y, ...points.filter((p) => p && p.x >= left - 8).map((p) => p.y)) - 40
                   return (
                     <g>
-                      <circle cx={x} cy={y} r={4.5} fill="#06D6A0" stroke="#fff" strokeWidth={2} />
-                      <rect x={x - w + 8} y={y - 32} width={w} height={22} rx={6} fill="#073B4C" />
-                      <text x={x - w / 2 + 8} y={y - 17} textAnchor="middle" fill="#fff" style={{ font: '600 12px JetBrains Mono, monospace' }}>
+                      <circle cx={x} cy={y} r={6} fill="#06D6A0" stroke="#fff" strokeWidth={3} />
+                      <rect x={left} y={top} width={w} height={26} rx={8} fill="#073B4C" />
+                      <text x={left + w / 2} y={top + 17} textAnchor="middle" fill="#fff" style={{ font: '600 12px JetBrains Mono, monospace' }}>
                         {text}
                       </text>
                     </g>
@@ -88,11 +96,11 @@ export function WonLostChart({ data }: { data: WonLostPoint[] }) {
           <BarChart accessibilityLayer={false} data={data} stackOffset="sign" margin={{ top: 8, right: 8, left: -16, bottom: 0 }} barCategoryGap="30%">
             <CartesianGrid vertical={false} stroke="#EDF2F3" />
             <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
-            <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} domain={[-max, max]} tickFormatter={(v: number) => String(Math.abs(v))} />
+            <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} domain={[-max, max]} tickFormatter={(v: number) => (v === 0 ? '' : String(Math.abs(v)))} />
             <Tooltip {...tooltipStyle} cursor={{ fill: 'rgb(240 244 245 / 70%)' }} formatter={(v, name) => [Math.abs(Number(v)), name === 'won' ? 'Won' : 'Lost']} />
             <ReferenceLine y={0} stroke="#073B4C" strokeOpacity={0.35} />
-            <Bar dataKey="won" stackId="a" fill="#06D6A0" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-            <Bar dataKey="lost" stackId="a" fill="#7D9AA4" radius={[0, 0, 4, 4]} isAnimationActive={false} />
+            <Bar dataKey="won" stackId="a" fill="#06D6A0" radius={4} isAnimationActive={false} />
+            <Bar dataKey="lost" stackId="a" fill="#7D9AA4" radius={4} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>

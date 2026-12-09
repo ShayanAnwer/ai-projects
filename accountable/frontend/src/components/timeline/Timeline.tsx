@@ -111,12 +111,17 @@ function Entry({ activity: a, kind, id }: { activity: Activity; kind: RecordKind
         body="It will be removed from every timeline. This can't be undone."
         confirmLabel="Delete"
         onCancel={() => setConfirming(false)}
+        // mutateAsync, not mutate with callbacks: the refetch after a delete removes
+        // this row, and mutate's own callbacks are skipped once it has unmounted,
+        // so the toast went missing now and then.
         onConfirm={() =>
-          remove.mutate(a.id, {
-            onSuccess: () => toast.success('Activity deleted.'),
-            onError: (err) => toast.error(errorText(err)),
-            onSettled: () => setConfirming(false),
-          })
+          remove
+            .mutateAsync(a.id)
+            .then(
+              () => toast.success('Activity deleted.'),
+              (err) => toast.error(errorText(err)),
+            )
+            .finally(() => setConfirming(false))
         }
       />
     </li>
