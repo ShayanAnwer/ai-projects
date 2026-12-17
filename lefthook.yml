@@ -1,0 +1,3 @@
+# Lefthook reads its config from the git root; each project keeps its own hooks.
+extends:
+  - accountable/lefthook.yml
