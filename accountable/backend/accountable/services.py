@@ -86,9 +86,7 @@ def _organization_figures(conn: Connection) -> dict[int, dict]:
     ):
         entry(org_id)["contact_count"] = n
     for row in conn.execute(
-        select(deals.c.organization_id, deals.c.stage, deals.c.value_cents).where(
-            deals.c.organization_id.is_not(None)
-        )
+        select(deals.c.organization_id, deals.c.stage, deals.c.value_cents).where(deals.c.organization_id.is_not(None))
     ):
         e = entry(row.organization_id)
         e["deal_count"] += 1
@@ -113,7 +111,7 @@ def get_organization(conn: Connection, organization_id: int) -> dict:
 
 
 def create_organization(conn: Connection, data: dict) -> int:
-    return conn.execute(insert(organizations).values(**data)).inserted_primary_key[0]
+    return conn.execute(insert(organizations).values(**data).returning(organizations.c.id)).scalar_one()
 
 
 def update_organization(conn: Connection, organization_id: int, data: dict) -> None:
@@ -126,9 +124,7 @@ def organization_delete_impact(conn: Connection, organization_id: int) -> dict:
     n_contacts = conn.scalar(
         select(func.count()).select_from(contacts).where(contacts.c.organization_id == organization_id)
     )
-    n_deals = conn.scalar(
-        select(func.count()).select_from(deals).where(deals.c.organization_id == organization_id)
-    )
+    n_deals = conn.scalar(select(func.count()).select_from(deals).where(deals.c.organization_id == organization_id))
     return {"contacts": n_contacts, "deals": n_deals}
 
 
@@ -159,16 +155,13 @@ def _contact_select():
         .group_by(deals.c.contact_id)
         .subquery()
     )
-    return (
-        select(
-            contacts,
-            organizations.c.name.label("organization_name"),
-            func.coalesce(deal_counts.c.deal_count, 0).label("deal_count"),
-        )
-        .select_from(
-            contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id).outerjoin(
-                deal_counts, deal_counts.c.contact_id == contacts.c.id
-            )
+    return select(
+        contacts,
+        organizations.c.name.label("organization_name"),
+        func.coalesce(deal_counts.c.deal_count, 0).label("deal_count"),
+    ).select_from(
+        contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id).outerjoin(
+            deal_counts, deal_counts.c.contact_id == contacts.c.id
         )
     )
 
@@ -187,7 +180,7 @@ def get_contact(conn: Connection, contact_id: int) -> dict:
 
 def create_contact(conn: Connection, data: dict) -> int:
     _check_organization(conn, data.get("organization_id"))
-    return conn.execute(insert(contacts).values(**data)).inserted_primary_key[0]
+    return conn.execute(insert(contacts).values(**data).returning(contacts.c.id)).scalar_one()
 
 
 def update_contact(conn: Connection, contact_id: int, data: dict) -> None:
@@ -331,7 +324,7 @@ def create_deal(conn: Connection, data: dict) -> int:
         data["close_date"] = config.today()
     position = data.pop("position", None) or 0
     data["position"] = 0
-    deal_id = conn.execute(insert(deals).values(**data)).inserted_primary_key[0]
+    deal_id = conn.execute(insert(deals).values(**data).returning(deals.c.id)).scalar_one()
     _place(conn, deal_id, stage, stage, position)
     if stage == "won" and data.get("contact_id") is not None:
         _make_customer(conn, data["contact_id"])
@@ -439,14 +432,14 @@ def create_activity(conn: Connection, data: dict) -> int:
     contact_id, deal_id = data.get("contact_id"), data.get("deal_id")
     if (contact_id is None) == (deal_id is None):
         raise Invalid("for", "Choose one contact or one deal.")
-    if contact_id is not None:
+    if deal_id is None:
         _check_contact(conn, contact_id)
     elif not _exists(conn, deals, deal_id):
         raise Invalid("deal_id", "That deal no longer exists. Choose another.")
     if data.get("occurred_at") is None:
         data["occurred_at"] = config.now()
     data.setdefault("done", False)
-    return conn.execute(insert(activities).values(**data)).inserted_primary_key[0]
+    return conn.execute(insert(activities).values(**data).returning(activities.c.id)).scalar_one()
 
 
 def _user_activity(conn: Connection, activity_id: int) -> dict:
@@ -489,18 +482,14 @@ def contact_timeline(conn: Connection, contact_id: int) -> list[dict]:
     """Its own activities, plus those of deals where it is the main contact now (concern 7)."""
     _get(conn, contacts, contact_id, "Contact")
     its_deals = select(deals.c.id).where(deals.c.contact_id == contact_id)
-    return _activities(
-        conn, or_(activities.c.contact_id == contact_id, activities.c.deal_id.in_(its_deals))
-    )
+    return _activities(conn, or_(activities.c.contact_id == contact_id, activities.c.deal_id.in_(its_deals)))
 
 
 def organization_timeline(conn: Connection, organization_id: int) -> list[dict]:
     _get(conn, organizations, organization_id, "Organization")
     its_contacts = select(contacts.c.id).where(contacts.c.organization_id == organization_id)
     its_deals = select(deals.c.id).where(deals.c.organization_id == organization_id)
-    return _activities(
-        conn, or_(activities.c.contact_id.in_(its_contacts), activities.c.deal_id.in_(its_deals))
-    )
+    return _activities(conn, or_(activities.c.contact_id.in_(its_contacts), activities.c.deal_id.in_(its_deals)))
 
 
 # --------------------------------------------------------------------------
@@ -628,8 +617,8 @@ def dashboard(conn: Connection) -> dict:
     histories = _stage_histories(conn)
 
     # Won revenue and won/lost counts by month, last 12 months including this one.
-    months = []
-    by_key: dict[str, dict] = {}
+    months: list[dict[str, Any]] = []
+    by_key: dict[str, dict[str, Any]] = {}
     for i in range(12):
         m = _add_months(first_month, i)
         entry = {

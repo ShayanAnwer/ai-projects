@@ -1,5 +1,4 @@
 import pytest
-
 from accountable import services
 from accountable.db import deals
 from accountable.errors import Invalid, NotFound
@@ -27,7 +26,10 @@ def _names(conn, ids, stage):
     return [by_id[i] for i in order]
 
 
-@pytest.mark.parametrize("index,expected", [(0, ["p2", "n1", "n2"]), (1, ["n1", "p2", "n2"]), (2, ["n1", "n2", "p2"]), (99, ["n1", "n2", "p2"])])
+@pytest.mark.parametrize(
+    "index,expected",
+    [(0, ["p2", "n1", "n2"]), (1, ["n1", "p2", "n2"]), (2, ["n1", "n2", "p2"]), (99, ["n1", "n2", "p2"])],
+)
 def test_move_to_another_column(conn, board, index, expected):
     services.move_deal(conn, board["p2"], "negotiation", index)
     assert _names(conn, board, "negotiation") == expected

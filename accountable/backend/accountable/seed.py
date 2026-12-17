@@ -18,14 +18,34 @@ from .stages import CLOSED_STAGES, OPEN_STAGES, label, usual_probability
 
 # name, industry, website, notes
 ORGANIZATIONS = [
-    ("Northwind Traders", "Retail", "https://northwindtraders.com", "Family-owned chain of 14 home goods stores. Buys in spring and autumn."),
-    ("Helix Robotics", "Manufacturing", "https://helixrobotics.io", "Makes pick-and-place arms. Expanding to a second plant next year."),
+    (
+        "Northwind Traders",
+        "Retail",
+        "https://northwindtraders.com",
+        "Family-owned chain of 14 home goods stores. Buys in spring and autumn.",
+    ),
+    (
+        "Helix Robotics",
+        "Manufacturing",
+        "https://helixrobotics.io",
+        "Makes pick-and-place arms. Expanding to a second plant next year.",
+    ),
     ("Brightpath Health", "Healthcare", "https://brightpathhealth.org", None),
-    ("Cobalt Logistics", "Logistics", "https://cobaltlogistics.com", "Regional freight, 120 trucks. Decisions go through the operations director."),
+    (
+        "Cobalt Logistics",
+        "Logistics",
+        "https://cobaltlogistics.com",
+        "Regional freight, 120 trucks. Decisions go through the operations director.",
+    ),
     ("Fernhill Capital", "Finance", "https://fernhill.capital", None),
     ("Lumen Learning Co", "Education", "https://lumenlearning.co", "Runs evening courses for adults in three cities."),
     ("Harbor & Pine Hotels", "Hospitality", "https://harborandpine.com", None),
-    ("Granite Ridge Builders", "Construction", "https://graniteridgebuilders.com", "Commercial fit-outs. Slow to pay but loyal."),
+    (
+        "Granite Ridge Builders",
+        "Construction",
+        "https://graniteridgebuilders.com",
+        "Commercial fit-outs. Slow to pay but loyal.",
+    ),
     ("Quartzline Software", "Software", "https://quartzline.dev", None),
     ("Saltmarsh Analytics", "Software", None, "Two founders, early stage. Price-sensitive."),
 ]
@@ -183,11 +203,17 @@ def seed(conn: Connection) -> None:
         created = stamp + timedelta(days=i)
         org_ids.append(
             conn.execute(
-                insert(organizations).values(
-                    name=name, industry=industry, website=website, notes=notes,
-                    created_at=created, updated_at=created,
+                insert(organizations)
+                .returning(organizations.c.id)
+                .values(
+                    name=name,
+                    industry=industry,
+                    website=website,
+                    notes=notes,
+                    created_at=created,
+                    updated_at=created,
                 )
-            ).inserted_primary_key[0]
+            ).scalar_one()
         )
 
     contact_ids = []
@@ -195,18 +221,25 @@ def seed(conn: Connection) -> None:
         created = stamp + timedelta(days=2 + i)
         contact_ids.append(
             conn.execute(
-                insert(contacts).values(
-                    name=name, email=email, phone=phone, job_title=job_title,
-                    organization_id=org_ids[org] if org is not None else None, status=status,
-                    created_at=created, updated_at=created,
+                insert(contacts)
+                .returning(contacts.c.id)
+                .values(
+                    name=name,
+                    email=email,
+                    phone=phone,
+                    job_title=job_title,
+                    organization_id=org_ids[org] if org is not None else None,
+                    status=status,
+                    created_at=created,
+                    updated_at=created,
                 )
-            ).inserted_primary_key[0]
+            ).scalar_one()
         )
 
     deal_ids = []
     positions: dict[str, int] = {}
     for name, org, contact, stage, dollars, close, first, age in DEALS:
-        if stage in CLOSED_STAGES:
+        if isinstance(close, tuple):
             close_date = _closed_date(today, *close)
             created_day = close_date - timedelta(days=age)
         else:
@@ -218,15 +251,21 @@ def seed(conn: Connection) -> None:
         position = positions.get(stage, 0)
         positions[stage] = position + 1
         deal_id = conn.execute(
-            insert(deals).values(
+            insert(deals)
+            .returning(deals.c.id)
+            .values(
                 name=name,
                 organization_id=org_ids[org] if org is not None else None,
                 contact_id=contact_ids[contact] if contact is not None else None,
-                stage=stage, value_cents=dollars * 100, probability=probability,
-                close_date=close_date, position=position,
-                created_at=created_at, updated_at=created_at,
+                stage=stage,
+                value_cents=dollars * 100,
+                probability=probability,
+                close_date=close_date,
+                position=position,
+                created_at=created_at,
+                updated_at=created_at,
             )
-        ).inserted_primary_key[0]
+        ).scalar_one()
         deal_ids.append(deal_id)
 
         # Stage-change history, spread between creation and now (or the close date).
@@ -240,10 +279,15 @@ def seed(conn: Connection) -> None:
                 day = created_day + timedelta(days=round(span * (step + 1) / (steps + 1)))
             conn.execute(
                 insert(activities).values(
-                    type="stage_change", deal_id=deal_id,
+                    type="stage_change",
+                    deal_id=deal_id,
                     description=f"Moved from {label(path[step])} to {label(path[step + 1])}",
-                    occurred_at=_at(day, 10 + step, 5), from_stage=path[step], to_stage=path[step + 1],
-                    done=False, created_at=created_at, updated_at=created_at,
+                    occurred_at=_at(day, 10 + step, 5),
+                    from_stage=path[step],
+                    to_stage=path[step + 1],
+                    done=False,
+                    created_at=created_at,
+                    updated_at=created_at,
                 )
             )
 
@@ -255,9 +299,12 @@ def seed(conn: Connection) -> None:
                 type=kind,
                 contact_id=contact_ids[contact] if contact is not None else None,
                 deal_id=deal_ids[deal] if deal is not None else None,
-                description=description, occurred_at=occurred,
+                description=description,
+                occurred_at=occurred,
                 follow_up_date=today + timedelta(days=follow_up) if follow_up is not None else None,
-                done=done, created_at=occurred, updated_at=occurred,
+                done=done,
+                created_at=occurred,
+                updated_at=occurred,
             )
         )
 

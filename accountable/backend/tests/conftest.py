@@ -5,9 +5,8 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
-from sqlalchemy import select
-
 from accountable import db, services
+from sqlalchemy import select
 
 TODAY = date(2026, 12, 10)
 
@@ -44,9 +43,8 @@ def seeded_engine():
 
 @pytest.fixture
 def client(engine):
-    from fastapi.testclient import TestClient
-
     from accountable.main import app
+    from fastapi.testclient import TestClient
 
     with TestClient(app) as c:
         yield c
@@ -54,9 +52,8 @@ def client(engine):
 
 @pytest.fixture
 def seeded_client(seeded_engine):
-    from fastapi.testclient import TestClient
-
     from accountable.main import app
+    from fastapi.testclient import TestClient
 
     with TestClient(app) as c:
         yield c

@@ -1,6 +1,11 @@
 import { expect, test, toast } from './fixtures'
 
-async function logActivity(page: import('@playwright/test').Page, type: string, description: string, followUp?: string) {
+async function logActivity(
+  page: import('@playwright/test').Page,
+  type: string,
+  description: string,
+  followUp?: string,
+) {
   await page.getByRole('button', { name: 'Log activity' }).click()
   const form = page.getByRole('dialog', { name: 'Log activity' })
   await form.getByLabel(type, { exact: true }).check({ force: true })
@@ -11,7 +16,8 @@ async function logActivity(page: import('@playwright/test').Page, type: string, 
   await expect(form).toBeHidden()
 }
 
-const timeline = (page: import('@playwright/test').Page) => page.getByRole('list', { name: 'Timeline' }).getByRole('listitem')
+const timeline = (page: import('@playwright/test').Page) =>
+  page.getByRole('list', { name: 'Timeline' }).getByRole('listitem')
 
 test('log on a contact and on a deal; a deal activity shows on its main contact too', async ({ page, api }) => {
   const kenji = await api.find('contacts', 'Kenji Watanabe')
@@ -32,7 +38,9 @@ test('log on a contact and on a deal; a deal activity shows on its main contact 
   await expect(timeline(page).nth(1)).toContainText('Sent the renewal terms')
 
   await page.goto(`/contacts/${kenji.id}`)
-  await expect(timeline(page).filter({ hasText: 'Sent the renewal terms' })).toContainText('on deal Cobalt route planner')
+  await expect(timeline(page).filter({ hasText: 'Sent the renewal terms' })).toContainText(
+    'on deal Cobalt route planner',
+  )
   await expect(timeline(page).filter({ hasText: 'Called about the renewal' })).toBeVisible()
 })
 
@@ -43,7 +51,11 @@ test('a stage change adds an entry', async ({ page, api }) => {
   await expect(timeline(page).first()).toContainText('Moved from Qualified to Proposal')
   await expect(page.getByText('50%', { exact: true })).toBeVisible()
   // Stage changes can't be edited or deleted.
-  await expect(timeline(page).first().getByRole('button', { name: /Actions for/ })).toHaveCount(0)
+  await expect(
+    timeline(page)
+      .first()
+      .getByRole('button', { name: /Actions for/ }),
+  ).toHaveCount(0)
 })
 
 test('edit and delete an activity', async ({ page, api }) => {

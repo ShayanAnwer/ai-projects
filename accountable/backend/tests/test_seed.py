@@ -1,9 +1,9 @@
+import itertools
 from collections import Counter
-
-from sqlalchemy import select
 
 from accountable import config, db, services
 from accountable.db import activities, contacts, deals, organizations
+from sqlalchemy import select
 
 from .conftest import TODAY
 
@@ -82,7 +82,7 @@ def test_stage_history_ends_at_the_current_stage(seeded_engine):
         if history:
             with_history += 1
             assert history[-1][2] == d["stage"]
-            for (_, _, to_stage), (_, from_stage, _) in zip(history, history[1:]):
+            for (_, _, to_stage), (_, from_stage, _) in itertools.pairwise(history):
                 assert to_stage == from_stage
             if d["stage"] in ("won", "lost"):
                 assert history[-1][0].date() == d["close_date"]

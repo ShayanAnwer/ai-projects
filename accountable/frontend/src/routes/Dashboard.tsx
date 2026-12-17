@@ -1,5 +1,5 @@
 import { Clock, Layers, PenLine, Plus, Target, TrendingDown, TrendingUp, Trophy } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { useDashboard, useSetActivityDone } from '../api/hooks'
@@ -37,7 +37,11 @@ export function Dashboard() {
   return (
     <>
       <PageHeader
-        eyebrow={today ? parseLocal(today).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : ' '}
+        eyebrow={
+          today
+            ? parseLocal(today).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+            : ' '
+        }
         title="Dashboard"
         actions={
           <>
@@ -63,7 +67,12 @@ function DashboardGrid({ d }: { d: Figures }) {
   const revenueChange = changeText(d.revenue_change_pct, lastMonth)
   const expectedChange = changeText(d.open_pipeline.expected_change_pct, lastMonth)
   const ChangeIcon = (d.revenue_change_pct ?? 0) < 0 ? TrendingDown : TrendingUp
-  const changeClass = d.revenue_change_pct === null || d.revenue_change_pct === 0 ? styles.flat : d.revenue_change_pct > 0 ? styles.up : styles.down
+  const changeClass =
+    d.revenue_change_pct === null || d.revenue_change_pct === 0
+      ? styles.flat
+      : d.revenue_change_pct > 0
+        ? styles.up
+        : styles.down
   return (
     <div className={styles.grid}>
       <section className={`panel ${styles.hero}`} aria-labelledby="revenue-title">
@@ -87,7 +96,15 @@ function DashboardGrid({ d }: { d: Figures }) {
       </section>
 
       <div className={styles.tiles}>
-        <Tile label="Open pipeline" value={formatMoney(d.open_pipeline.value_cents)} unit="USD" note={`${d.open_pipeline.count} open deals`} icon={<Layers />} bg="var(--cerulean-tint)" fg="var(--cerulean-dark)" />
+        <Tile
+          label="Open pipeline"
+          value={formatMoney(d.open_pipeline.value_cents)}
+          unit="USD"
+          note={`${d.open_pipeline.count} open deals`}
+          icon={<Layers />}
+          bg="var(--cerulean-tint)"
+          fg="var(--cerulean-dark)"
+        />
         <Tile
           label="Expected revenue"
           value={formatMoney(d.open_pipeline.expected_cents)}
@@ -139,7 +156,25 @@ function DashboardGrid({ d }: { d: Figures }) {
   )
 }
 
-function Tile({ label, value, unit, note, icon, bg, fg, testId }: { label: string; value: string; unit?: string; note: string; icon: React.ReactNode; bg: string; fg: string; testId?: string }) {
+function Tile({
+  label,
+  value,
+  unit,
+  note,
+  icon,
+  bg,
+  fg,
+  testId,
+}: {
+  label: string
+  value: string
+  unit?: string
+  note: string
+  icon: React.ReactNode
+  bg: string
+  fg: string
+  testId?: string
+}) {
   return (
     <section className={`panel ${styles.tile}`} aria-label={label}>
       <div>
@@ -192,14 +227,16 @@ function PipelineByStage({ d }: { d: Figures }) {
       </div>
       <div className={styles.stripFoot}>
         <span>
-          {d.open_pipeline.count} open deals · <b>{formatMoney(d.open_pipeline.value_cents)}</b> USD · <b>{formatMoney(d.open_pipeline.expected_cents)}</b> USD expected
+          {d.open_pipeline.count} open deals · <b>{formatMoney(d.open_pipeline.value_cents)}</b> USD ·{' '}
+          <b>{formatMoney(d.open_pipeline.expected_cents)}</b> USD expected
         </span>
         <span data-testid="late-summary">
           {d.late.count === 0 ? (
             'No late deals'
           ) : (
             <>
-              {d.late.count} late {d.late.count === 1 ? 'deal' : 'deals'} worth <b className={styles.lateFig}>{formatMoney(d.late.value_cents)}</b> USD
+              {d.late.count} late {d.late.count === 1 ? 'deal' : 'deals'} worth{' '}
+              <b className={styles.lateFig}>{formatMoney(d.late.value_cents)}</b> USD
             </>
           )}
         </span>
@@ -220,14 +257,21 @@ export function defaultGroup(groups: Record<FollowUpGroup, unknown[]>): FollowUp
   return GROUPS.find((g) => groups[g.key].length > 0)?.key ?? 'overdue'
 }
 
+function isGroup(key: string | null): key is FollowUpGroup {
+  return GROUPS.some((g) => g.key === key)
+}
+
 function FollowUps({ d }: { d: Figures }) {
   const [params] = useSearchParams()
   const asked = params.get('followups') as FollowUpGroup | null
-  const [group, setGroup] = useState<FollowUpGroup>(() => (asked && GROUPS.some((g) => g.key === asked) ? asked : defaultGroup(d.follow_ups)))
+  const [group, setGroup] = useState<FollowUpGroup>(() => (isGroup(asked) ? asked : defaultGroup(d.follow_ups)))
+  // A link to another group (such as the sidebar's overdue note) switches to it.
+  const [lastAsked, setLastAsked] = useState(asked)
+  if (asked !== lastAsked) {
+    setLastAsked(asked)
+    if (isGroup(asked)) setGroup(asked)
+  }
   const setDone = useSetActivityDone()
-  useEffect(() => {
-    if (asked && GROUPS.some((g) => g.key === asked)) setGroup(asked)
-  }, [asked])
   const items = d.follow_ups[group]
   const current = GROUPS.find((g) => g.key === group)!
 
@@ -291,11 +335,18 @@ function FollowUps({ d }: { d: Figures }) {
           <ul className={styles.tasks}>
             {items.map((f) => {
               const Icon = TYPE_ICONS[f.type]
-              const target = f.deal_id ? { to: `/deals/${f.deal_id}`, name: f.deal_name } : { to: `/contacts/${f.contact_id}`, name: f.contact_name }
+              const target = f.deal_id
+                ? { to: `/deals/${f.deal_id}`, name: f.deal_name }
+                : { to: `/contacts/${f.contact_id}`, name: f.contact_name }
               const verb = f.type === 'call' ? 'Call' : f.type === 'email' ? 'Email' : 'Note'
               return (
                 <li key={f.id} className={styles.task}>
-                  <input type="checkbox" aria-label={`Mark done: ${f.description}`} onChange={() => markDone(f)} checked={false} />
+                  <input
+                    type="checkbox"
+                    aria-label={`Mark done: ${f.description}`}
+                    onChange={() => markDone(f)}
+                    checked={false}
+                  />
                   <div>
                     <div className={styles.taskText}>{f.description}</div>
                     <div className={styles.taskMeta}>
@@ -333,16 +384,22 @@ function RecentActivity({ items }: { items: Activity[] }) {
         <ol className={styles.feed}>
           {items.map((a) => {
             const Icon = TYPE_ICONS[a.type]
-            const target = a.deal_id ? { to: `/deals/${a.deal_id}`, name: a.deal_name } : { to: `/contacts/${a.contact_id}`, name: a.contact_name }
+            const target = a.deal_id
+              ? { to: `/deals/${a.deal_id}`, name: a.deal_name }
+              : { to: `/contacts/${a.contact_id}`, name: a.contact_name }
             return (
               <li key={a.id} className={styles.feedItem}>
-                <span className={`${styles.chip} ${a.type === 'stage_change' ? styles.stageChip : ''}`} aria-hidden="true">
+                <span
+                  className={`${styles.chip} ${a.type === 'stage_change' ? styles.stageChip : ''}`}
+                  aria-hidden="true"
+                >
                   <Icon />
                 </span>
                 <div>
                   <div className={styles.feedText}>{a.description}</div>
                   <div className={styles.feedMeta}>
-                    <Link to={target.to}>{target.name}</Link> · <time dateTime={a.occurred_at}>{formatRelative(a.occurred_at, now)}</time>
+                    <Link to={target.to}>{target.name}</Link> ·{' '}
+                    <time dateTime={a.occurred_at}>{formatRelative(a.occurred_at, now)}</time>
                   </div>
                 </div>
               </li>

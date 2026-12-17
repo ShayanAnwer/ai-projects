@@ -1,10 +1,9 @@
 from datetime import datetime
 
 import pytest
+from accountable import config, db
 from sqlalchemy import insert, inspect, text
 from sqlalchemy.exc import IntegrityError
-
-from accountable import config, db
 
 from .conftest import make_contact, make_deal
 
@@ -33,12 +32,10 @@ def _activity(**kw):
 def test_activity_needs_contact_or_deal_not_both(conn):
     contact_id = make_contact(conn)
     deal_id = make_deal(conn)
-    with pytest.raises(IntegrityError):
-        with conn.begin_nested():
-            conn.execute(insert(db.activities).values(**_activity()))
-    with pytest.raises(IntegrityError):
-        with conn.begin_nested():
-            conn.execute(insert(db.activities).values(**_activity(contact_id=contact_id, deal_id=deal_id)))
+    with pytest.raises(IntegrityError), conn.begin_nested():
+        conn.execute(insert(db.activities).values(**_activity()))
+    with pytest.raises(IntegrityError), conn.begin_nested():
+        conn.execute(insert(db.activities).values(**_activity(contact_id=contact_id, deal_id=deal_id)))
     # Exactly one is fine.
     conn.execute(insert(db.activities).values(**_activity(contact_id=contact_id)))
     conn.execute(insert(db.activities).values(**_activity(deal_id=deal_id)))

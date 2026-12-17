@@ -32,3 +32,14 @@ describe('deals', () => {
     expect(initials(null)).toBe('')
   })
 })
+
+describe('initials edge cases', () => {
+  it('handles one name, no name and extra spaces', () => {
+    expect(initials('Plato')).toBe('P')
+    expect(initials('  ada   king lovelace ')).toBe('AL')
+    expect(initials(null)).toBe('')
+    expect(initials(undefined)).toBe('')
+    expect(initials('')).toBe('')
+    expect(initials('   ')).toBe('')
+  })
+})

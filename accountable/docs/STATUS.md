@@ -1,8 +1,8 @@
-The MVP is built: all nine phases of `docs/plan.md` (0–8) are done and `npm test` is green (158 backend, 61 frontend unit and 46 end-to-end tests).
+The MVP is built: all nine phases of `docs/changes/mvp/plan.md` (0–8) are done and `npm test` is green (158 backend, 61 frontend unit and 46 end-to-end tests).
 
 ## Install and run
 
-You need **Node 24+**, **[uv](https://docs.astral.sh/uv/)** and **Google Chrome** (the end-to-end tests drive the installed Chrome).
+You need **Node 24+**, **[uv](https://docs.astral.sh/uv/)**, **Google Chrome** (the end-to-end tests drive the installed Chrome) and **[gitleaks](https://github.com/gitleaks/gitleaks)** for `npm run check` (`winget install Gitleaks.Gitleaks`, `brew install gitleaks`, or a release binary on your PATH).
 
 ```
 npm install      # frontend and test tools
@@ -13,10 +13,32 @@ npm run dev      # backend on http://localhost:8000, app on http://localhost:517
 Open http://localhost:5173. The first start creates `backend/data/accountable.db` with sample data.
 
 - `npm run seed`: wipe the database and put the sample data back.
+- `npm run check`: everything below plus Prettier, ESLint, ruff, the complexity limit, tsc, ty and gitleaks; `npm run check:quick` leaves out the end-to-end tests; `npm run format` fixes the formatting.
 - `npm test`: backend tests (pytest), then frontend unit tests (Vitest), then end-to-end tests (Playwright); stops at the first suite that fails. The end-to-end tests use their own ports (5174 and 8100), a temporary database and a production build of the frontend (in `frontend/dist-e2e`), so they can run while `npm run dev` is running, and never touch your data.
 - If port 5173 or 8000 is taken, stop whatever is using it (often an earlier `npm run dev`) and try again.
 
 ## Log
+
+- 2026-12-16: **`npm run check` added.** It runs Prettier and ESLint (recommended TypeScript, React Hooks and jsx-a11y rules, no warnings allowed), `ruff format` and `ruff check`, a complexity limit of 15 per function (ESLint `complexity`, ruff `C901`), `tsc` and `ty`, gitleaks over the history and the working tree (the git-ignored `.env` is allowed), and `npm test`, which now fails below 80% unit test coverage. `npm run check:quick` leaves out the end-to-end tests; `npm run format` fixes the formatting.
+  - The lint tools sit at the repo root with TypeScript 6, because typescript-eslint can't parse with TypeScript 7 yet (it has no JavaScript API). The frontend still builds and type-checks with TypeScript 7. ESLint is on 9 because jsx-a11y doesn't support 10 yet.
+  - Fixes for what the checks found:
+    - the four forms were split up to get under the complexity limit: default values in their own functions, and one helper for field errors
+    - the revenue chart draws the current month's figure from a custom dot, not by writing to a variable during render
+    - the board's keyboard handler reads the latest cards from a ref updated after render
+    - the dashboard switches follow-up group from a link without calling setState in an effect
+    - the organization/contact choosers name the list they control (`aria-controls`)
+    - the backend gets new ids from `INSERT … RETURNING`, and its month figures and seed data are typed so ty passes
+  - Bugs fixed along the way:
+    - ticking a follow-up done on a record page said "Marked not done."
+    - with both Probability and Value wrong, the deal form focused Value, though Probability is above it
+    - three pipeline end-to-end checks read the board straight after a reload, before it loaded; they now wait, which fixes an occasional failure
+  - Frontend unit test coverage went from about 40% to over 95%, with new Vitest tests for the routes, board, dashboard, charts, timeline, shell, forms and API client.
+
+- 2026-12-16: **Docs reorganized for future changes.** No code changed.
+  - `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. From now on each change gets its own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. Older log entries below name the old paths.
+  - `docs/spec.md` rewritten to describe the whole product as it stands, starting with the problem statement from the MVP intent. The 13 concerns are now settled decisions in the sections they belong to. As-built details from this log are written in, such as the dark Qualified block, the straight-line revenue chart, Left/Right keyboard moves on the board and the test-only reseed endpoint.
+  - `AGENTS.md`: read `docs/spec.md` first, and read only the current change's folder.
+  - `docs/REVIEW.md`: a new pass flags code that `docs/spec.md` doesn't describe.
 
 - 2026-12-08: **Compared with mockup B (Playwright screenshots at 1440 px) and fixed what differed.**
   - Revenue chart: straight segments in place of the smoothed curve, which overshot the real figures (it swung below $0 around September). Also a 3 px line, gridlines at $0/20k/40k/60k, the mockup's larger end dot, and the month's label above and to the left of the point, lifted clear of any higher point under it.

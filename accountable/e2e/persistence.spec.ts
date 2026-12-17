@@ -36,7 +36,9 @@ test('changes survive a reload and a backend restart; npm run seed brings the sa
       env: { ...process.env, ACCOUNTABLE_DB_PATH: dbPath, ACCOUNTABLE_TODAY: '2026-12-10' },
     })
     await waitFor('http://127.0.0.1:8101/api/health')
-    const names = ((await (await fetch('http://127.0.0.1:8101/api/organizations')).json()) as { name: string }[]).map((o) => o.name)
+    const names = ((await (await fetch('http://127.0.0.1:8101/api/organizations')).json()) as { name: string }[]).map(
+      (o) => o.name,
+    )
     expect(names).toContain('Kept After Restart')
   } finally {
     if (server?.pid) {
@@ -46,7 +48,11 @@ test('changes survive a reload and a backend restart; npm run seed brings the sa
   }
 
   // The reset command puts the sample data back.
-  execSync('npm run seed', { cwd: root, env: { ...process.env, ACCOUNTABLE_DB_PATH: dbPath, ACCOUNTABLE_TODAY: '2026-12-10' }, stdio: 'ignore' })
+  execSync('npm run seed', {
+    cwd: root,
+    env: { ...process.env, ACCOUNTABLE_DB_PATH: dbPath, ACCOUNTABLE_TODAY: '2026-12-10' },
+    stdio: 'ignore',
+  })
   await page.reload()
   await expect(rowCount(page, '10 organizations')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Kept After Restart' })).toHaveCount(0)

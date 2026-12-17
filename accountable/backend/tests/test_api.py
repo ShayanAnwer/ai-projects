@@ -7,9 +7,23 @@ import pytest
 
 @pytest.fixture
 def ids(client):
-    org = client.post("/api/organizations", json={"name": "Northwind", "industry": "Retail", "website": "northwind.com"}).json()
-    contact = client.post("/api/contacts", json={"name": "Maria", "email": "maria@northwind.com", "organization_id": org["id"]}).json()
-    deal = client.post("/api/deals", json={"name": "Loyalty", "organization_id": org["id"], "contact_id": contact["id"], "stage": "proposal", "value_cents": 1_800_000, "close_date": "2026-12-05"}).json()
+    org = client.post(
+        "/api/organizations", json={"name": "Northwind", "industry": "Retail", "website": "northwind.com"}
+    ).json()
+    contact = client.post(
+        "/api/contacts", json={"name": "Maria", "email": "maria@northwind.com", "organization_id": org["id"]}
+    ).json()
+    deal = client.post(
+        "/api/deals",
+        json={
+            "name": "Loyalty",
+            "organization_id": org["id"],
+            "contact_id": contact["id"],
+            "stage": "proposal",
+            "value_cents": 1_800_000,
+            "close_date": "2026-12-05",
+        },
+    ).json()
     return {"org": org["id"], "contact": contact["id"], "deal": deal["id"]}
 
 
@@ -32,7 +46,12 @@ def test_meta(seeded_client):
 def test_organizations_crud(client, ids):
     listed = client.get("/api/organizations").json()
     assert listed[0]["name"] == "Northwind"
-    assert (listed[0]["contact_count"], listed[0]["deal_count"], listed[0]["open_deal_count"], listed[0]["open_pipeline_cents"]) == (1, 1, 1, 1_800_000)
+    assert (
+        listed[0]["contact_count"],
+        listed[0]["deal_count"],
+        listed[0]["open_deal_count"],
+        listed[0]["open_pipeline_cents"],
+    ) == (1, 1, 1, 1_800_000)
     r = client.put(f"/api/organizations/{ids['org']}", json={"name": "Northwind Traders", "notes": "Big"})
     assert r.status_code == 200 and r.json()["name"] == "Northwind Traders" and r.json()["website"] is None
     assert client.get(f"/api/organizations/{ids['org']}").json()["notes"] == "Big"
@@ -45,8 +64,13 @@ def test_organizations_crud(client, ids):
 
 def test_contacts_crud(client, ids):
     listed = client.get("/api/contacts").json()
-    assert listed[0]["organization_name"] == "Northwind" and listed[0]["status"] == "lead" and listed[0]["deal_count"] == 1
-    r = client.put(f"/api/contacts/{ids['contact']}", json={"name": "Maria Alvarez", "status": "qualified", "organization_id": ids["org"]})
+    assert (
+        listed[0]["organization_name"] == "Northwind" and listed[0]["status"] == "lead" and listed[0]["deal_count"] == 1
+    )
+    r = client.put(
+        f"/api/contacts/{ids['contact']}",
+        json={"name": "Maria Alvarez", "status": "qualified", "organization_id": ids["org"]},
+    )
     assert r.json()["status"] == "qualified"
     client.post("/api/activities", json={"type": "call", "contact_id": ids["contact"], "description": "Intro"})
     assert client.get(f"/api/contacts/{ids['contact']}/delete-impact").json() == {"activities": 1, "deals": 1}
@@ -60,10 +84,22 @@ def test_deals_crud_and_move(client, ids):
     assert deal["organization_name"] == "Northwind" and deal["contact_name"] == "Maria"
     assert deal["late"] is True and deal["expected_cents"] == 900_000 and deal["probability"] == 50
     assert client.get("/api/deals").json()[0]["id"] == ids["deal"]
-    body = {"name": "Loyalty programme", "organization_id": ids["org"], "contact_id": ids["contact"], "stage": "proposal", "value_cents": 2_000_000, "probability": 60}
+    body = {
+        "name": "Loyalty programme",
+        "organization_id": ids["org"],
+        "contact_id": ids["contact"],
+        "stage": "proposal",
+        "value_cents": 2_000_000,
+        "probability": 60,
+    }
     assert client.put(f"/api/deals/{ids['deal']}", json=body).json()["probability"] == 60
     moved = client.post(f"/api/deals/{ids['deal']}/move", json={"stage": "won", "index": 0}).json()
-    assert (moved["stage"], moved["probability"], moved["close_date"], moved["late"]) == ("won", 100, "2026-12-10", False)
+    assert (moved["stage"], moved["probability"], moved["close_date"], moved["late"]) == (
+        "won",
+        100,
+        "2026-12-10",
+        False,
+    )
     assert client.get(f"/api/contacts/{ids['contact']}").json()["status"] == "customer"
     timeline = client.get(f"/api/deals/{ids['deal']}/timeline").json()
     assert timeline[0]["description"] == "Moved from Proposal to Won"
@@ -75,14 +111,25 @@ def test_deals_crud_and_move(client, ids):
 
 
 def test_activities(client, ids):
-    r = client.post("/api/activities", json={"type": "email", "deal_id": ids["deal"], "description": "Sent quote", "follow_up_date": "2026-12-08"})
+    r = client.post(
+        "/api/activities",
+        json={"type": "email", "deal_id": ids["deal"], "description": "Sent quote", "follow_up_date": "2026-12-08"},
+    )
     assert r.status_code == 201
     a = r.json()
     assert (a["deal_name"], a["deal_contact_name"], a["done"]) == ("Loyalty", "Maria", False)
     assert a["occurred_at"].startswith("2026-12-10T")
     follow_ups = client.get("/api/activities/follow-ups").json()
     assert follow_ups[0]["group"] == "overdue" and follow_ups[0]["days_late"] == 2
-    edited = client.put(f"/api/activities/{a['id']}", json={"type": "call", "description": "Called", "occurred_at": "2026-12-09T14:30:00", "follow_up_date": "2026-12-08"}).json()
+    edited = client.put(
+        f"/api/activities/{a['id']}",
+        json={
+            "type": "call",
+            "description": "Called",
+            "occurred_at": "2026-12-09T14:30:00",
+            "follow_up_date": "2026-12-08",
+        },
+    ).json()
     assert (edited["type"], edited["occurred_at"], edited["deal_id"]) == ("call", "2026-12-09T14:30:00", ids["deal"])
     assert client.patch(f"/api/activities/{a['id']}/done", json={"done": True}).json()["done"] is True
     assert client.get("/api/activities/follow-ups").json() == []
@@ -105,12 +152,20 @@ def test_stage_change_activity_is_409(client, ids):
 @pytest.mark.parametrize(
     "method,path",
     [
-        ("get", "/api/organizations/999"), ("put", "/api/organizations/999"), ("delete", "/api/organizations/999"),
-        ("get", "/api/organizations/999/timeline"), ("get", "/api/organizations/999/delete-impact"),
-        ("get", "/api/contacts/999"), ("put", "/api/contacts/999"), ("delete", "/api/contacts/999"),
-        ("get", "/api/contacts/999/timeline"), ("get", "/api/contacts/999/delete-impact"),
-        ("get", "/api/deals/999"), ("delete", "/api/deals/999"),
-        ("get", "/api/deals/999/timeline"), ("get", "/api/deals/999/delete-impact"),
+        ("get", "/api/organizations/999"),
+        ("put", "/api/organizations/999"),
+        ("delete", "/api/organizations/999"),
+        ("get", "/api/organizations/999/timeline"),
+        ("get", "/api/organizations/999/delete-impact"),
+        ("get", "/api/contacts/999"),
+        ("put", "/api/contacts/999"),
+        ("delete", "/api/contacts/999"),
+        ("get", "/api/contacts/999/timeline"),
+        ("get", "/api/contacts/999/delete-impact"),
+        ("get", "/api/deals/999"),
+        ("delete", "/api/deals/999"),
+        ("get", "/api/deals/999/timeline"),
+        ("get", "/api/deals/999/delete-impact"),
         ("delete", "/api/activities/999"),
     ],
 )
@@ -130,8 +185,20 @@ def test_put_deal_404(client, ids):
 
 def test_dashboard_shape(seeded_client):
     f = seeded_client.get("/api/dashboard").json()
-    assert set(f) >= {"today", "months", "this_month", "last_month", "revenue_change_pct", "won_count_change",
-                      "open_pipeline", "by_stage", "late", "funnel", "follow_ups", "recent_activity"}
+    assert set(f) >= {
+        "today",
+        "months",
+        "this_month",
+        "last_month",
+        "revenue_change_pct",
+        "won_count_change",
+        "open_pipeline",
+        "by_stage",
+        "late",
+        "funnel",
+        "follow_ups",
+        "recent_activity",
+    }
     assert len(f["months"]) == 12
     assert f["this_month"]["won_cents"] == 4_850_000 and f["this_month"]["won_count"] == 2
     assert f["revenue_change_pct"] == 28
@@ -150,10 +217,9 @@ def test_reseed_endpoint_only_in_test_mode(seeded_client, monkeypatch):
 
 
 def test_changes_survive_a_restart(engine):
-    from fastapi.testclient import TestClient
-
     from accountable import db
     from accountable.main import app
+    from fastapi.testclient import TestClient
 
     with TestClient(app) as c:
         c.post("/api/organizations", json={"name": "Kept"})

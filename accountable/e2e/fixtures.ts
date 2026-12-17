@@ -10,11 +10,18 @@ export const TODAY = '2026-12-10'
 
 type Fixtures = { consoleErrors: string[]; api: Api }
 
+/** A record as the API returns it; tests read the fields they check. */
+export interface ApiRecord {
+  id: number
+  name: string
+  [field: string]: unknown
+}
+
 export interface Api {
-  get: <T = any>(path: string) => Promise<T>
-  post: <T = any>(path: string, body?: unknown) => Promise<T>
+  get: <T = unknown>(path: string) => Promise<T>
+  post: <T = unknown>(path: string, body?: unknown) => Promise<T>
   reseed: () => Promise<void>
-  find: <T extends { name: string } = any>(kind: string, name: string) => Promise<T>
+  find: <T extends { name: string } = ApiRecord>(kind: string, name: string) => Promise<T>
 }
 
 function makeApi(request: APIRequestContext): Api {
@@ -61,7 +68,8 @@ export { expect }
 export const column = (page: Page, label: string) => page.getByRole('region', { name: label, exact: true })
 
 /** A card on the board, by deal name. */
-export const card = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*,`) })
+export const card = (page: Page, name: string) =>
+  page.getByRole('button', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*,`) })
 
 /** Drag with the mouse in small steps, as dnd-kit's pointer sensor needs. */
 export async function drag(page: Page, from: Locator, to: Locator, where: 'top' | 'center' | 'bottom' = 'center') {
@@ -79,16 +87,21 @@ export async function drag(page: Page, from: Locator, to: Locator, where: 'top' 
 
 /** Deal names in a column, top to bottom. */
 export async function columnOrder(page: Page, label: string): Promise<string[]> {
-  return column(page, label).locator('[data-deal-name]').evaluateAll((els) => els.map((e) => e.getAttribute('data-deal-name') ?? ''))
+  return column(page, label)
+    .locator('[data-deal-name]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-deal-name') ?? ''))
 }
 
 /** Rows of the table on the page, first cell text. */
 export async function firstCells(page: Page): Promise<string[]> {
-  return page.locator('table:not(.visually-hidden) tbody tr').evaluateAll((rows) => rows.map((r) => r.querySelector('td')?.textContent?.trim() ?? ''))
+  return page
+    .locator('table:not(.visually-hidden) tbody tr')
+    .evaluateAll((rows) => rows.map((r) => r.querySelector('td')?.textContent?.trim() ?? ''))
 }
 
 /** The row count under a table ("25 deals"). */
-export const rowCount = (page: Page, text: string) => page.getByRole('status').filter({ hasText: new RegExp(`^${text}$`) })
+export const rowCount = (page: Page, text: string) =>
+  page.getByRole('status').filter({ hasText: new RegExp(`^${text}$`) })
 
 /** A toast, by its text (several can be on screen at once). */
 export const toast = (page: Page, text: string) => page.locator('[data-sonner-toast]').filter({ hasText: text }).first()

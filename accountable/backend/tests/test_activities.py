@@ -1,7 +1,6 @@
 from datetime import date, datetime
 
 import pytest
-
 from accountable import services
 from accountable.db import activities
 from accountable.errors import Conflict, Invalid
@@ -83,9 +82,15 @@ def test_editing_keeps_its_link(conn):
     other = make_contact(conn, "Other")
     a = make_activity(conn, contact_id=c)
     services.update_activity(
-        conn, a,
-        {"type": "call", "description": "Edited", "occurred_at": datetime(2026, 12, 1, 9, 30),
-         "follow_up_date": date(2026, 12, 20), "contact_id": other},
+        conn,
+        a,
+        {
+            "type": "call",
+            "description": "Edited",
+            "occurred_at": datetime(2026, 12, 1, 9, 30),
+            "follow_up_date": date(2026, 12, 20),
+            "contact_id": other,
+        },
     )
     r = row(conn, activities, a)
     assert (r["type"], r["description"], r["contact_id"]) == ("call", "Edited", c)
@@ -101,8 +106,13 @@ def test_delete(conn):
 
 @pytest.mark.parametrize(
     "follow_up,group",
-    [(date(2026, 12, 9), "overdue"), (date(2026, 12, 10), "today"), (date(2026, 12, 11), "next_7_days"),
-     (date(2026, 12, 17), "next_7_days"), (date(2026, 12, 18), "later")],
+    [
+        (date(2026, 12, 9), "overdue"),
+        (date(2026, 12, 10), "today"),
+        (date(2026, 12, 11), "next_7_days"),
+        (date(2026, 12, 17), "next_7_days"),
+        (date(2026, 12, 18), "later"),
+    ],
 )
 def test_follow_up_groups(follow_up, group):
     assert services.follow_up_group(follow_up, TODAY) == group

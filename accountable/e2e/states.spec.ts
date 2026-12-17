@@ -13,7 +13,7 @@ test('empty lists and failed searches say so', async ({ page, api }) => {
   await expect(page.getByText('No deals match “nothing like this”.')).toBeVisible()
 })
 
-test("with the backend unreachable, screens say so and Retry recovers", async ({ page, consoleErrors }) => {
+test('with the backend unreachable, screens say so and Retry recovers', async ({ page, consoleErrors }) => {
   // Only the API: Vite also serves source files under /src/api/.
   const isApi = (url: URL) => url.pathname.startsWith('/api/')
   await page.route(isApi, (route) => route.abort())

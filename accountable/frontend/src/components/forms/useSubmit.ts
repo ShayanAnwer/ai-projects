@@ -8,7 +8,11 @@ import { applyServerErrors } from '../../lib/validation'
  * `fields` is in the order they appear on screen, so "first" means first on screen
  * (React Hook Form's own order is registration order, which puts comboboxes last).
  */
-export function useSubmit<T extends FieldValues>(form: UseFormReturn<T>, fields: readonly string[], aliases: Record<string, string> = {}) {
+export function useSubmit<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  fields: readonly string[],
+  aliases: Record<string, string> = {},
+) {
   const [formErrors, setFormErrors] = useState<string[]>([])
   async function run(save: () => Promise<unknown>, success: string, done: () => void) {
     setFormErrors([])

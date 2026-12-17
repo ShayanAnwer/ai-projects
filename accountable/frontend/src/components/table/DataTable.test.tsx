@@ -36,7 +36,11 @@ function setup(data = rows) {
   )
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('cell')[0].textContent)
 
 describe('DataTable', () => {
   it('searches text columns, ignoring case', async () => {
@@ -78,5 +82,62 @@ describe('DataTable', () => {
   it('counts rows', () => {
     setup()
     expect(screen.getByText('3 things')).toBeInTheDocument()
+  })
+
+  it('says when outside filters leave nothing to show', () => {
+    renderWithProviders(
+      <DataTable
+        data={[] as Row[]}
+        columns={columns}
+        searchable={['name']}
+        searchLabel="Search things"
+        noun={{ one: 'thing', many: 'things' }}
+        emptyMessage="No things yet."
+        getRowId={(r) => String(r.id)}
+        filteredOut
+      />,
+    )
+    expect(screen.queryByText('No things yet.')).not.toBeInTheDocument()
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByText('No things to show with this filter.')).toBeInTheDocument()
+    expect(screen.getByText('0 things')).toBeInTheDocument()
+  })
+
+  it('starts from an initial sort, right-aligns numbers and leaves unsortable columns alone', () => {
+    const grouped: Columns<Row> = [
+      h.group({
+        id: 'who',
+        header: 'Who',
+        columns: [h.accessor('name', { header: 'Name', sortFn: 'text' })] as Columns<Row>,
+      }),
+      h.accessor('city', { header: 'City', enableSorting: false }),
+      h.accessor('value', { header: 'Value', sortFn: 'basic' }),
+    ]
+    renderWithProviders(
+      <DataTable
+        data={rows.slice(0, 1)}
+        columns={grouped}
+        searchable={['name']}
+        searchLabel="Search things"
+        noun={{ one: 'thing', many: 'things' }}
+        emptyMessage="None"
+        actions={<button type="button">Add</button>}
+        toolbar={<span>Filters</span>}
+        initialSort={[{ id: 'value', desc: true }]}
+        numeric={['value']}
+        getRowId={(r) => String(r.id)}
+      />,
+    )
+    const value = screen.getByRole('columnheader', { name: /Value/ })
+    expect(value).toHaveAttribute('aria-sort', 'descending')
+    expect(value).toHaveClass(/numHead/)
+    const city = screen.getByRole('columnheader', { name: 'City' })
+    expect(city).not.toHaveAttribute('aria-sort')
+    expect(within(city).queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: '20' })).toHaveClass('num')
+    expect(screen.getByRole('columnheader', { name: 'Who' })).toBeInTheDocument()
+    expect(screen.getByText('1 thing')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
+    expect(screen.getByText('Filters')).toBeInTheDocument()
   })
 })

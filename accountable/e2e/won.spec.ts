@@ -14,12 +14,19 @@ test('mark a deal Won from the board: close date, customer and dashboard', async
   expect(deal.probability).toBe(100)
   expect((await api.find('contacts', 'Lucy Chen')).status).toBe('customer')
 
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Dashboard/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: /Dashboard/ })
+    .click()
   await expect(page.getByTestId('revenue-this-month')).toHaveText('$114,500')
   await expect(page.getByTestId('won-count')).toHaveText('3')
   await expect(page.getByText('USD · 3 deals won')).toBeVisible()
-  await expect(page.getByRole('table', { name: 'Revenue won by month, USD' }).getByRole('row', { name: /Dec/ })).toContainText('$114,500 USD')
-  await expect(page.getByRole('table', { name: 'Deals won and lost by month' }).getByRole('row', { name: /Dec/ })).toContainText('3')
+  await expect(
+    page.getByRole('table', { name: 'Revenue won by month, USD' }).getByRole('row', { name: /Dec/ }),
+  ).toContainText('$114,500 USD')
+  await expect(
+    page.getByRole('table', { name: 'Deals won and lost by month' }).getByRole('row', { name: /Dec/ }),
+  ).toContainText('3')
 })
 
 test('mark a deal Won from its page', async ({ page, api }) => {
@@ -29,7 +36,9 @@ test('mark a deal Won from its page', async ({ page, api }) => {
   await page.getByLabel('Stage', { exact: true }).selectOption('won')
   await expect(page.getByText('Closed on')).toBeVisible()
   await expect(page.getByText('10 Dec 2026')).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toContainText('Moved from Negotiation to Won')
+  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toContainText(
+    'Moved from Negotiation to Won',
+  )
   await page.getByRole('link', { name: 'Ahmed Hassan' }).click()
   await expect(page.getByRole('region', { name: 'Details' }).getByText('Customer')).toBeVisible()
 })

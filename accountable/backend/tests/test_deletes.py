@@ -1,7 +1,6 @@
-from sqlalchemy import func, select
-
 from accountable import services
 from accountable.db import activities, contacts, deals, organizations
+from sqlalchemy import func, select
 
 from .conftest import make_activity, make_contact, make_deal, make_org, row
 
@@ -76,10 +75,15 @@ def test_deleting_a_deal_deletes_its_activities_including_stage_changes(conn):
 
 def test_delete_missing_record_raises(conn):
     import pytest
-
     from accountable.errors import NotFound
 
-    for fn in (services.delete_organization, services.delete_contact, services.delete_deal,
-               services.organization_delete_impact, services.contact_delete_impact, services.deal_delete_impact):
+    for fn in (
+        services.delete_organization,
+        services.delete_contact,
+        services.delete_deal,
+        services.organization_delete_impact,
+        services.contact_delete_impact,
+        services.deal_delete_impact,
+    ):
         with pytest.raises(NotFound):
             fn(conn, 999)

@@ -1,7 +1,25 @@
-import type { FunnelStep, MonthFigures } from '../../api/types'
-import { changeText, conversion, countChangeText, fillMonths, funnelColumns, monthName, revenueSeries, stageBlocks, wonLostSeries } from './chartData'
+import type { Dashboard, FunnelStep, MonthFigures } from '../../api/types'
+import {
+  changeText,
+  conversion,
+  countChangeText,
+  fillMonths,
+  followUpCount,
+  funnelColumns,
+  monthName,
+  revenueSeries,
+  stageBlocks,
+  wonLostSeries,
+} from './chartData'
 
-const m = (month: string, won_cents = 0, won_count = 0, lost_count = 0): MonthFigures => ({ month, label: month, year: 2026, won_cents, won_count, lost_count })
+const m = (month: string, won_cents = 0, won_count = 0, lost_count = 0): MonthFigures => ({
+  month,
+  label: month,
+  year: 2026,
+  won_cents,
+  won_count,
+  lost_count,
+})
 
 describe('chart data', () => {
   it('fills 12 months with zeros, ending this month', () => {
@@ -50,5 +68,11 @@ describe('chart data', () => {
     expect(countChangeText(1, 'November')).toBe('1 more than November')
     expect(countChangeText(-2, 'November')).toBe('2 fewer than November')
     expect(monthName('2026-11')).toBe('November')
+  })
+
+  it('counts open follow-ups across every group', () => {
+    const one = { id: 1 }
+    const followUps = { overdue: [one, one], today: [one], next_7_days: [], later: [one] }
+    expect(followUpCount({ follow_ups: followUps } as unknown as Dashboard)).toBe(4)
   })
 })

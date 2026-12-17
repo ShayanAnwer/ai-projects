@@ -5,11 +5,26 @@ async function check(page: import('@playwright/test').Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   const serious = results.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).slice(0, 4).join(', ')})`)
+    .map(
+      (v) =>
+        `${v.id}: ${v.help} (${v.nodes
+          .map((n) => n.target.join(' '))
+          .slice(0, 4)
+          .join(', ')})`,
+    )
   expect(serious).toEqual([])
 }
 
-const screens = ['/', '/organizations', '/contacts', '/deals', '/pipeline', '/organizations/1', '/contacts/1', '/deals/1']
+const screens = [
+  '/',
+  '/organizations',
+  '/contacts',
+  '/deals',
+  '/pipeline',
+  '/organizations/1',
+  '/contacts/1',
+  '/deals/1',
+]
 
 for (const path of screens) {
   test(`no serious accessibility issues on ${path}`, async ({ page }) => {

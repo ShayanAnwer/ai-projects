@@ -46,6 +46,7 @@ export const Combobox = forwardRef<HTMLButtonElement, Props>(function Combobox(
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-controls={open ? `${id}-options` : undefined}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           className={styles.comboTrigger}
@@ -56,7 +57,7 @@ export const Combobox = forwardRef<HTMLButtonElement, Props>(function Combobox(
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className={styles.popover} align="start" sideOffset={4}>
+        <Popover.Content id={`${id}-options`} className={styles.popover} align="start" sideOffset={4}>
           <Command label={searchPlaceholder}>
             <Command.Input placeholder={searchPlaceholder} aria-label={searchPlaceholder} />
             <Command.List>
@@ -72,7 +73,11 @@ export const Combobox = forwardRef<HTMLButtonElement, Props>(function Combobox(
                   {options
                     .filter((o) => (o.group ?? '') === g)
                     .map((o) => (
-                      <Command.Item key={o.value} value={`${o.label} ${o.hint ?? ''} ${o.value}`} onSelect={() => choose(o.value)}>
+                      <Command.Item
+                        key={o.value}
+                        value={`${o.label} ${o.hint ?? ''} ${o.value}`}
+                        onSelect={() => choose(o.value)}
+                      >
                         {o.label}
                         {o.hint ? <small>{o.hint}</small> : null}
                         {o.value === value ? <Check size={14} aria-label="Selected" /> : null}

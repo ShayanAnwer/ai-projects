@@ -52,7 +52,11 @@ export function DealPage() {
                 <Trash2 aria-hidden="true" />
                 Delete
               </button>
-              <button type="button" className="btn" onClick={() => forms.openActivity(undefined, { target: `deal:${id}`, label: deal.name })}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => forms.openActivity(undefined, { target: `deal:${id}`, label: deal.name })}
+              >
                 <PenLine aria-hidden="true" />
                 Log activity
               </button>
@@ -95,10 +99,19 @@ export function DealPage() {
                 <dd className="mono">{formatMoney(d.expected_cents)} USD</dd>
                 <dt>{d.open ? 'Expected close' : 'Closed on'}</dt>
                 <dd>
-                  <span className={d.late ? 'late-text mono' : 'mono'}>{d.close_date ? formatDate(d.close_date) : '—'}</span> {d.late ? <LateBadge /> : null}
+                  <span className={d.late ? 'late-text mono' : 'mono'}>
+                    {d.close_date ? formatDate(d.close_date) : '—'}
+                  </span>{' '}
+                  {d.late ? <LateBadge /> : null}
                 </dd>
                 <dt>Organization</dt>
-                <dd>{d.organization_id ? <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link> : <NoOrganization />}</dd>
+                <dd>
+                  {d.organization_id ? (
+                    <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>
+                  ) : (
+                    <NoOrganization />
+                  )}
+                </dd>
                 <dt>Main contact</dt>
                 <dd>{d.contact_id ? <Link to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link> : '—'}</dd>
               </dl>
@@ -107,7 +120,9 @@ export function DealPage() {
               <div className="panel-head">
                 <h2 id="timeline-title">Timeline</h2>
               </div>
-              <QueryState query={timeline}>{(entries) => <Timeline entries={entries} kind="deals" id={id} />}</QueryState>
+              <QueryState query={timeline}>
+                {(entries) => <Timeline entries={entries} kind="deals" id={id} />}
+              </QueryState>
             </section>
           </div>
         )}

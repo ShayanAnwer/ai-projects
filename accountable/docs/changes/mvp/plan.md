@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan turns `docs/spec.md` (which implements `docs/intent.md`) into a build order. It follows `docs/TECH_STACK.md`. It assumes the proposed answers to the 13 concerns at the top of the spec. If the product owner changes one, the phase that uses it changes too (see [Risks](#risks)).
+This plan turns `docs/spec.md` (which implements `docs/changes/mvp/intent.md`) into a build order. It follows `docs/TECH_STACK.md`. It assumes the proposed answers to the 13 concerns that were at the top of the spec when this plan was written (they are now settled decisions in the spec). If the product owner changes one, the phase that uses it changes too (see [Risks](#risks)).
 
 ---
 
@@ -67,7 +67,7 @@ Nothing exists yet except `docs/`, `.claude/`, `assets/`, `course/` and `README.
 ### Docs
 
 - `docs/STATUS.md`: updated at the end of every phase; from phase 1 on it says how to install (`npm install`, `uv sync`) and run.
-- `docs/plan.md`: this file; ticked off as phases finish.
+- `docs/changes/mvp/plan.md`: this file; ticked off as phases finish.
 
 ---
 

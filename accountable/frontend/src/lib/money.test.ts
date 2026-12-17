@@ -38,3 +38,15 @@ describe('money', () => {
     expect(dollarsToCents(centsToDollarsInput(1999))).toBe(1999)
   })
 })
+
+describe('money edge cases', () => {
+  it('keeps the sign on short negative amounts', () => {
+    expect(formatMoneyShort(-1_800_000)).toBe('-$18k')
+    expect(formatMoneyShort(-95_000)).toBe('-$950')
+  })
+
+  it('rejects amounts too large to count exactly', () => {
+    expect(dollarsToCents('99999999999999999999')).toBeNull()
+    expect(dollarsToCents('12.')).toBe(1200)
+  })
+})

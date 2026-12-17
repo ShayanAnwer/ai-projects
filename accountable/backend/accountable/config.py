@@ -8,7 +8,7 @@ ACCOUNTABLE_TEST_MODE turns on the test-only reseed endpoint
 from __future__ import annotations
 
 import os
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "accountable.db"
@@ -40,7 +40,7 @@ def now() -> datetime:
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+    return datetime.now(UTC).replace(tzinfo=None, microsecond=0)
 
 
 def test_mode() -> bool:

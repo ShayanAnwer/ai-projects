@@ -52,7 +52,7 @@ test('a bad email is blocked with its message', async ({ page }) => {
   await expect(form).toBeVisible()
 })
 
-test("deleting a contact keeps their deals, with no main contact", async ({ page, api }) => {
+test('deleting a contact keeps their deals, with no main contact', async ({ page, api }) => {
   await page.goto('/contacts')
   await page.getByRole('button', { name: 'Delete Maria Alvarez' }).click()
   await expect(page.getByRole('alertdialog')).toContainText('Its deal will be kept, with no main contact.')
@@ -68,6 +68,11 @@ test("a contact's page shows their organization and deals", async ({ page }) => 
   await page.goto('/contacts')
   await page.getByRole('link', { name: 'Kenji Watanabe' }).click()
   await expect(page.getByRole('link', { name: 'Cobalt Logistics' })).toBeVisible()
-  await expect(page.getByRole('region', { name: /Deals/ }).getByRole('link', { name: 'Cobalt route planner' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'kenji@cobaltlogistics.com' })).toHaveAttribute('href', 'mailto:kenji@cobaltlogistics.com')
+  await expect(
+    page.getByRole('region', { name: /Deals/ }).getByRole('link', { name: 'Cobalt route planner' }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'kenji@cobaltlogistics.com' })).toHaveAttribute(
+    'href',
+    'mailto:kenji@cobaltlogistics.com',
+  )
 })

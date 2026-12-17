@@ -1,5 +1,6 @@
 import { CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
+import type { FieldError, FieldErrors, FieldValues } from 'react-hook-form'
 import styles from './Forms.module.css'
 
 /** A labelled field with its error under it. Required fields say "Required" in the label. */
@@ -40,6 +41,13 @@ export function Field({
   )
 }
 
+/** Each field's error message, by field name. */
+export function errorMessages<T extends FieldValues>(errors: FieldErrors<T>): Partial<Record<keyof T, string>> {
+  return Object.fromEntries(
+    Object.entries(errors).map(([name, error]) => [name, (error as FieldError | undefined)?.message]),
+  ) as Partial<Record<keyof T, string>>
+}
+
 /** aria props for an input inside a Field. */
 export function fieldAria(id: string, error?: string) {
   return {
@@ -58,7 +66,15 @@ export function FormError({ messages }: { messages: string[] }) {
   )
 }
 
-export function FormFooter({ onCancel, saving, label = 'Save' }: { onCancel: () => void; saving: boolean; label?: string }) {
+export function FormFooter({
+  onCancel,
+  saving,
+  label = 'Save',
+}: {
+  onCancel: () => void
+  saving: boolean
+  label?: string
+}) {
   return (
     <div className={styles.footer}>
       <button type="button" className="btn secondary" onClick={onCancel}>

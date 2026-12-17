@@ -5,7 +5,10 @@ import { MemoryRouter } from 'react-router'
 import type { Contact, Deal, Organization } from '../api/types'
 import { FormsProvider } from '../components/forms/FormsContext'
 
-export function renderWithProviders(ui: ReactElement, { client = new QueryClient({ defaultOptions: { queries: { retry: false } } }) } = {}) {
+export function renderWithProviders(
+  ui: ReactElement,
+  { client = new QueryClient({ defaultOptions: { queries: { retry: false } } }) } = {},
+) {
   return {
     client,
     ...render(

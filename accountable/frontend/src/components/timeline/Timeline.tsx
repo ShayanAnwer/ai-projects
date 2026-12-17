@@ -15,9 +15,15 @@ import styles from './Timeline.module.css'
 export const TYPE_ICONS = { note: StickyNote, call: Phone, email: Mail, stage_change: ArrowRightLeft } as const
 
 /** Where an entry was logged, when it isn't the record being shown. */
-export function loggedOn(a: Activity, kind: RecordKind, id: number): { text: string; to: string; label: string } | null {
-  if (a.deal_id && !(kind === 'deals' && a.deal_id === id)) return { text: 'on deal', to: `/deals/${a.deal_id}`, label: a.deal_name ?? '' }
-  if (a.contact_id && !(kind === 'contacts' && a.contact_id === id)) return { text: 'with', to: `/contacts/${a.contact_id}`, label: a.contact_name ?? '' }
+export function loggedOn(
+  a: Activity,
+  kind: RecordKind,
+  id: number,
+): { text: string; to: string; label: string } | null {
+  if (a.deal_id && !(kind === 'deals' && a.deal_id === id))
+    return { text: 'on deal', to: `/deals/${a.deal_id}`, label: a.deal_name ?? '' }
+  if (a.contact_id && !(kind === 'contacts' && a.contact_id === id))
+    return { text: 'with', to: `/contacts/${a.contact_id}`, label: a.contact_name ?? '' }
   return null
 }
 
@@ -50,7 +56,9 @@ function Entry({ activity: a, kind, id }: { activity: Activity; kind: RecordKind
       </span>
       <div>
         <div className={styles.text}>
-          <span className="visually-hidden">{a.type === 'stage_change' ? 'Stage change' : a.type[0].toUpperCase() + a.type.slice(1)}: </span>
+          <span className="visually-hidden">
+            {a.type === 'stage_change' ? 'Stage change' : a.type[0].toUpperCase() + a.type.slice(1)}:{' '}
+          </span>
           {a.description}
         </div>
         <div className={styles.meta}>
@@ -66,12 +74,17 @@ function Entry({ activity: a, kind, id }: { activity: Activity; kind: RecordKind
             <input
               type="checkbox"
               checked={a.done}
-              onChange={(e) =>
+              onChange={(e) => {
+                // Read now: React resets the controlled checkbox before the save finishes.
+                const done = e.target.checked
                 setDone.mutate(
-                  { id: a.id, done: e.target.checked },
-                  { onSuccess: () => toast.success(e.target.checked ? 'Marked done.' : 'Marked not done.'), onError: (err) => toast.error(errorText(err)) },
+                  { id: a.id, done },
+                  {
+                    onSuccess: () => toast.success(done ? 'Marked done.' : 'Marked not done.'),
+                    onError: (err) => toast.error(errorText(err)),
+                  },
                 )
-              }
+              }}
             />
             <span className={a.done ? styles.doneText : overdue ? styles.overdue : undefined}>
               {overdue ? <Clock size={12} aria-hidden="true" style={{ marginRight: 4, verticalAlign: -1 }} /> : null}
@@ -91,7 +104,10 @@ function Entry({ activity: a, kind, id }: { activity: Activity; kind: RecordKind
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
             <DropdownMenu.Content className={styles.menu} align="end">
-              <DropdownMenu.Item className={styles.menuItem} onSelect={() => forms.openActivity(a, undefined, menuButton.current)}>
+              <DropdownMenu.Item
+                className={styles.menuItem}
+                onSelect={() => forms.openActivity(a, undefined, menuButton.current)}
+              >
                 <Pencil aria-hidden="true" />
                 Edit
               </DropdownMenu.Item>
