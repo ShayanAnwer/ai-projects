@@ -3,11 +3,10 @@
 from datetime import date, datetime
 
 import pytest
-from sqlalchemy import insert, update
-
 from accountable import services
 from accountable.db import activities, deals
 from accountable.stages import label, usual_probability
+from sqlalchemy import insert, update
 
 from .conftest import make_activity, make_contact, make_deal, make_org
 
@@ -19,13 +18,21 @@ def _deal(conn, org, name, dollars, stage, close=None, path=(), created=datetime
     for from_stage, to_stage, when in path:
         conn.execute(
             insert(activities).values(
-                type="stage_change", deal_id=deal_id, occurred_at=when, from_stage=from_stage,
-                to_stage=to_stage, description=f"Moved from {label(from_stage)} to {label(to_stage)}",
+                type="stage_change",
+                deal_id=deal_id,
+                occurred_at=when,
+                from_stage=from_stage,
+                to_stage=to_stage,
+                description=f"Moved from {label(from_stage)} to {label(to_stage)}",
             )
         )
     conn.execute(
-        update(deals).where(deals.c.id == deal_id).values(
-            stage=stage, close_date=close, created_at=created,
+        update(deals)
+        .where(deals.c.id == deal_id)
+        .values(
+            stage=stage,
+            close_date=close,
+            created_at=created,
             probability=probability if probability is not None else usual_probability(stage),
         )
     )
@@ -39,22 +46,55 @@ def d(month, day, hour=10):
 @pytest.fixture
 def figures(conn):
     org = make_org(conn)
-    _deal(conn, org, "W1", 10_000, "won", date(2026, 12, 3), [
-        ("new", "qualified", d(11, 1)), ("qualified", "proposal", d(11, 10)),
-        ("proposal", "negotiation", d(11, 20)), ("negotiation", "won", d(12, 3))])
+    _deal(
+        conn,
+        org,
+        "W1",
+        10_000,
+        "won",
+        date(2026, 12, 3),
+        [
+            ("new", "qualified", d(11, 1)),
+            ("qualified", "proposal", d(11, 10)),
+            ("proposal", "negotiation", d(11, 20)),
+            ("negotiation", "won", d(12, 3)),
+        ],
+    )
     _deal(conn, org, "W2", 5_000, "won", date(2026, 12, 5), [("proposal", "won", d(12, 5))])
     _deal(conn, org, "W3", 6_000, "won", date(2026, 11, 15))
     _deal(conn, org, "W4 too old", 1_000, "won", date(2025, 12, 20))
     _deal(conn, org, "W5", 2_000, "won", date(2026, 1, 31))
-    _deal(conn, org, "L1", 3_000, "lost", date(2026, 12, 1), [
-        ("new", "qualified", d(11, 5)), ("qualified", "lost", d(12, 1))])
-    _deal(conn, org, "L2", 7_000, "lost", date(2026, 10, 10), [
-        ("proposal", "negotiation", d(9, 10)), ("negotiation", "lost", d(10, 10))])
+    _deal(
+        conn,
+        org,
+        "L1",
+        3_000,
+        "lost",
+        date(2026, 12, 1),
+        [("new", "qualified", d(11, 5)), ("qualified", "lost", d(12, 1))],
+    )
+    _deal(
+        conn,
+        org,
+        "L2",
+        7_000,
+        "lost",
+        date(2026, 10, 10),
+        [("proposal", "negotiation", d(9, 10)), ("negotiation", "lost", d(10, 10))],
+    )
     _deal(conn, org, "N1", 1_000, "new", date(2026, 12, 20), created=d(12, 5))
     _deal(conn, org, "Q1", 4_000, "qualified", date(2026, 12, 1), [("new", "qualified", d(11, 15))])
     _deal(conn, org, "P1", 8_000, "proposal", date(2027, 1, 15))
-    _deal(conn, org, "P2", 2_000, "proposal", date(2026, 12, 9), [
-        ("new", "negotiation", d(11, 2)), ("negotiation", "proposal", d(12, 2))], probability=90)
+    _deal(
+        conn,
+        org,
+        "P2",
+        2_000,
+        "proposal",
+        date(2026, 12, 9),
+        [("new", "negotiation", d(11, 2)), ("negotiation", "proposal", d(12, 2))],
+        probability=90,
+    )
     return services.dashboard(conn)
 
 
@@ -92,8 +132,16 @@ def test_by_stage(figures):
     by = {s["stage"]: s for s in figures["by_stage"]}
     assert list(by) == ["new", "qualified", "proposal", "negotiation"]
     assert (by["new"]["count"], by["new"]["value_cents"], by["new"]["expected_cents"]) == (1, 100_000, 10_000)
-    assert (by["qualified"]["count"], by["qualified"]["value_cents"], by["qualified"]["expected_cents"]) == (1, 400_000, 100_000)
-    assert (by["proposal"]["count"], by["proposal"]["value_cents"], by["proposal"]["expected_cents"]) == (2, 1_000_000, 580_000)
+    assert (by["qualified"]["count"], by["qualified"]["value_cents"], by["qualified"]["expected_cents"]) == (
+        1,
+        400_000,
+        100_000,
+    )
+    assert (by["proposal"]["count"], by["proposal"]["value_cents"], by["proposal"]["expected_cents"]) == (
+        2,
+        1_000_000,
+        580_000,
+    )
     assert (by["negotiation"]["count"], by["negotiation"]["value_cents"]) == (0, 0)
     assert by["qualified"]["probability"] == 25
 
@@ -120,7 +168,9 @@ def test_stages_reached():
     history = [(d(1, 1), "new", "negotiation"), (d(1, 2), "negotiation", "lost")]
     assert services.stages_reached("lost", history) == {"new", "qualified", "proposal", "negotiation"}
     # Left Won for an open stage: no longer counts as Won.
-    assert "won" not in services.stages_reached("proposal", [(d(1, 1), "proposal", "won"), (d(1, 2), "won", "proposal")])
+    assert "won" not in services.stages_reached(
+        "proposal", [(d(1, 1), "proposal", "won"), (d(1, 2), "won", "proposal")]
+    )
 
 
 def test_follow_up_groups(conn):

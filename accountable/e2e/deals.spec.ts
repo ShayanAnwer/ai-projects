@@ -1,4 +1,4 @@
-import { expect, firstCells, rowCount, test, toast } from './fixtures'
+import { expect, firstCells, test, toast } from './fixtures'
 
 test('add, search, sort, edit and delete a deal', async ({ page }) => {
   await page.goto('/deals')
@@ -32,7 +32,10 @@ test('add, search, sort, edit and delete a deal', async ({ page }) => {
   expect((await firstCells(page))[0]).toBe('Helix second plant')
 
   await page.getByRole('button', { name: 'Edit Atlas upgrade' }).click()
-  await page.getByRole('dialog').getByLabel(/^Value/).fill('50000')
+  await page
+    .getByRole('dialog')
+    .getByLabel(/^Value/)
+    .fill('50000')
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('row', { name: /Atlas upgrade/ })).toContainText('$50,000')
 

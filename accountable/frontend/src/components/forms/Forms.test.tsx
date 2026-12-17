@@ -75,7 +75,10 @@ describe('forms', () => {
     mockFetch({
       '/organizations': orgs,
       '/contacts': [],
-      'POST /deals': new Response(JSON.stringify({ detail: [{ field: 'value_cents', message: 'Enter a value of $0 or more.' }] }), { status: 422 }),
+      'POST /deals': new Response(
+        JSON.stringify({ detail: [{ field: 'value_cents', message: 'Enter a value of $0 or more.' }] }),
+        { status: 422 },
+      ),
     })
     renderWithProviders(<DealForm defaults={{ organizationId: 1 }} onDone={() => {}} />)
     await userEvent.type(screen.getByLabelText(/^Name/), 'X')

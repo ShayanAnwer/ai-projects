@@ -1,4 +1,4 @@
-import { expect, rowCount, test, toast } from './fixtures'
+import { expect, rowCount, test } from './fixtures'
 
 test('opens on the dashboard with sample data on every screen', async ({ page }) => {
   await page.goto('/')

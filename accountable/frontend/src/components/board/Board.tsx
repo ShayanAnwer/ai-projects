@@ -19,10 +19,16 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Plus } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Deal } from '../../api/types'
 import { formatDate, formatShortDate } from '../../lib/dates'
@@ -40,7 +46,8 @@ function itemsOf(deals: Deal[]): Items {
   return Object.fromEntries(STAGE_KEYS.map((k) => [k, cols[k].map((d) => d.id)])) as Items
 }
 
-const isStage = (id: UniqueIdentifier): id is StageKey => typeof id === 'string' && (STAGE_KEYS as string[]).includes(id)
+const isStage = (id: UniqueIdentifier): id is StageKey =>
+  typeof id === 'string' && (STAGE_KEYS as string[]).includes(id)
 
 function findStage(items: Items, id: UniqueIdentifier): StageKey | null {
   if (isStage(id)) return id
@@ -61,8 +68,11 @@ export function Board({ deals, matches, onMove, onAdd }: BoardProps) {
   const startRef = useRef<{ stage: StageKey; index: number } | null>(null)
   const settled = useMemo(() => itemsOf(deals), [deals])
   const items = dragItems ?? settled
+  // The keyboard handler below runs outside rendering, so it reads the latest items from a ref.
   const itemsRef = useRef(items)
-  itemsRef.current = items
+  useLayoutEffect(() => {
+    itemsRef.current = items
+  })
   const byId = useMemo(() => new Map(deals.map((d) => [d.id, d])), [deals])
   const columns = useMemo(() => boardColumns(deals), [deals])
   const openTotal = openFigures(deals).valueCents
@@ -109,9 +119,16 @@ export function Board({ deals, matches, onMove, onAdd }: BoardProps) {
   const movedRef = useRef(false)
   const nameOf = (id: UniqueIdentifier) => byId.get(Number(id))?.name ?? 'Deal'
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}. It is in ${describe(active.id)}. Use the arrow keys to move it, Space to drop, Escape to cancel.`,
-    onDragOver: ({ active, over }) => (over?.id === active.id && !movedRef.current ? undefined : over ? `${nameOf(active.id)} is over ${describeTarget(active.id, over.id)}.` : `${nameOf(active.id)} is not over a column.`),
-    onDragEnd: ({ active, over }) => (over ? `Moved ${nameOf(active.id)} to ${describe(active.id)}.` : `${nameOf(active.id)} was dropped where it was.`),
+    onDragStart: ({ active }) =>
+      `Picked up ${nameOf(active.id)}. It is in ${describe(active.id)}. Use the arrow keys to move it, Space to drop, Escape to cancel.`,
+    onDragOver: ({ active, over }) =>
+      over?.id === active.id && !movedRef.current
+        ? undefined
+        : over
+          ? `${nameOf(active.id)} is over ${describeTarget(active.id, over.id)}.`
+          : `${nameOf(active.id)} is not over a column.`,
+    onDragEnd: ({ active, over }) =>
+      over ? `Moved ${nameOf(active.id)} to ${describe(active.id)}.` : `${nameOf(active.id)} was dropped where it was.`,
     onDragCancel: ({ active }) => `Cancelled. ${nameOf(active.id)} is back where it was.`,
   }
 
@@ -187,7 +204,8 @@ export function Board({ deals, matches, onMove, onAdd }: BoardProps) {
       accessibility={{
         announcements,
         screenReaderInstructions: {
-          draggable: 'To move a deal, press Space to pick it up, use the arrow keys to move it, then Space to drop it or Escape to cancel. Press Enter to open it.',
+          draggable:
+            'To move a deal, press Space to pick it up, use the arrow keys to move it, then Space to drop it or Escape to cancel. Press Enter to open it.',
         },
       }}
     >
@@ -206,7 +224,11 @@ export function Board({ deals, matches, onMove, onAdd }: BoardProps) {
           )
         })}
       </div>
-      <DragOverlay>{active ? <CardBody deal={active} compact={!stageOf(findStage(items, active.id) ?? active.stage).open} overlay /> : null}</DragOverlay>
+      <DragOverlay>
+        {active ? (
+          <CardBody deal={active} compact={!stageOf(findStage(items, active.id) ?? active.stage).open} overlay />
+        ) : null}
+      </DragOverlay>
     </DndContext>
   )
 }
@@ -284,6 +306,9 @@ function SortableCard({ deal, compact, dimmed }: { deal: Deal; compact: boolean;
       <div
         {...attributes}
         {...listeners}
+        // dnd-kit's attributes already give these; written out so the accessibility lint can see them.
+        role="button"
+        tabIndex={0}
         aria-roledescription="deal card"
         className={compact ? styles.mini : styles.card}
         onClick={open}

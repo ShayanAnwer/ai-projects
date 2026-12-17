@@ -1,18 +1,19 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import select
-
 from accountable import db, services
 from accountable.db import activities, contacts, deals
+from sqlalchemy import select
 
 from .conftest import TODAY, make_contact, make_deal, make_org, row
 
 
 def _stage_changes(conn, deal_id):
-    return conn.execute(
-        select(activities).where(activities.c.deal_id == deal_id, activities.c.type == "stage_change")
-    ).mappings().all()
+    return (
+        conn.execute(select(activities).where(activities.c.deal_id == deal_id, activities.c.type == "stage_change"))
+        .mappings()
+        .all()
+    )
 
 
 def _form(conn, deal_id, **changes):
@@ -144,9 +145,8 @@ def test_stage_change_is_one_transaction(engine, monkeypatch):
         raise RuntimeError("disk full")
 
     monkeypatch.setattr(services, "_make_customer", broken)
-    with pytest.raises(RuntimeError):
-        with engine.begin() as conn:
-            services.move_deal(conn, deal_id, "won", 0)
+    with pytest.raises(RuntimeError), engine.begin() as conn:
+        services.move_deal(conn, deal_id, "won", 0)
     with engine.connect() as conn:
         d = row(conn, deals, deal_id)
         assert (d["stage"], d["probability"]) == ("proposal", 50)

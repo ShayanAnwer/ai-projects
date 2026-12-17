@@ -45,18 +45,32 @@ export function Deals() {
         header: 'Organization',
         sortFn: 'text',
         cell: (c) =>
-          c.row.original.organization_id ? <Link to={`/organizations/${c.row.original.organization_id}`}>{c.getValue()}</Link> : <NoOrganization />,
+          c.row.original.organization_id ? (
+            <Link to={`/organizations/${c.row.original.organization_id}`}>{c.getValue()}</Link>
+          ) : (
+            <NoOrganization />
+          ),
       }),
       h.accessor((d) => d.contact_name ?? '', {
         id: 'contact',
         header: 'Main contact',
         sortFn: 'text',
-        cell: (c) => (c.row.original.contact_id ? <Link to={`/contacts/${c.row.original.contact_id}`}>{c.getValue()}</Link> : null),
+        cell: (c) =>
+          c.row.original.contact_id ? <Link to={`/contacts/${c.row.original.contact_id}`}>{c.getValue()}</Link> : null,
       }),
-      h.accessor((d) => STAGE_KEYS.indexOf(d.stage), { id: 'stage', header: 'Stage', sortFn: 'basic', cell: (c) => <StageBadge value={c.row.original.stage} /> }),
+      h.accessor((d) => STAGE_KEYS.indexOf(d.stage), {
+        id: 'stage',
+        header: 'Stage',
+        sortFn: 'basic',
+        cell: (c) => <StageBadge value={c.row.original.stage} />,
+      }),
       h.accessor('value_cents', { header: 'Value (USD)', sortFn: 'basic', cell: (c) => formatMoney(c.getValue()) }),
       h.accessor('probability', { header: 'Probability', sortFn: 'basic', cell: (c) => `${c.getValue()}%` }),
-      h.accessor('expected_cents', { header: 'Expected (USD)', sortFn: 'basic', cell: (c) => formatMoney(c.getValue()) }),
+      h.accessor('expected_cents', {
+        header: 'Expected (USD)',
+        sortFn: 'basic',
+        cell: (c) => formatMoney(c.getValue()),
+      }),
       h.accessor((d) => d.close_date ?? '', {
         id: 'close_date',
         header: 'Close date',
@@ -71,12 +85,18 @@ export function Deals() {
       h.display({
         id: 'actions',
         header: () => <span className="visually-hidden">Actions</span>,
-        cell: (c) => <RowActions name={c.row.original.name} onEdit={() => forms.openDeal(c.row.original)} onDelete={() => setDeleting(c.row.original)} />,
+        cell: (c) => (
+          <RowActions
+            name={c.row.original.name}
+            onEdit={() => forms.openDeal(c.row.original)}
+            onDelete={() => setDeleting(c.row.original)}
+          />
+        ),
       }),
     ],
     [forms],
   )
-  const all = query.data ?? []
+  const all = useMemo(() => query.data ?? [], [query.data])
   const shown = useMemo(() => filterDeals(all, filter), [all, filter])
   const add = (
     <button type="button" className="btn" onClick={() => forms.openDeal()}>
@@ -112,7 +132,13 @@ export function Deals() {
           />
         )}
       </QueryState>
-      <DeleteConfirm kind="deals" id={deleting?.id ?? null} name={deleting?.name ?? ''} onClose={() => setDeleting(null)} onConfirm={() => remove.mutateAsync(deleting!.id)} />
+      <DeleteConfirm
+        kind="deals"
+        id={deleting?.id ?? null}
+        name={deleting?.name ?? ''}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => remove.mutateAsync(deleting!.id)}
+      />
     </>
   )
 }

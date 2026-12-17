@@ -47,13 +47,13 @@ def _email(value: str | None) -> str | None:
         raise ValueError("Enter a valid email address, like name@example.com.") from None
 
 
-_HOST = re.compile(r"^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$", re.I)
+_HOST = re.compile(r"^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$", re.IGNORECASE)
 
 
 def _website(value: str | None) -> str | None:
     if value is None:
         return None
-    url = value if re.match(r"^[a-z][a-z0-9+.-]*://", value, re.I) else f"https://{value}"
+    url = value if re.match(r"^[a-z][a-z0-9+.-]*://", value, re.IGNORECASE) else f"https://{value}"
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname or not _HOST.match(parsed.hostname) or " " in url:
         raise ValueError("Enter a valid website, like example.com.")

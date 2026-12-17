@@ -16,12 +16,17 @@ When a change alters what the product does, update `docs/spec.md` as part of tha
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Testing
+## Checks and tests
 
-Run `npm test` from the repo root. It runs every test and exits non-zero if any fails:
+Run `npm run check` from the repo root before calling a piece of work done. It stops at the first failure and exits non-zero if anything fails:
 
-1. backend unit tests (pytest, `backend/tests/`)
-2. frontend unit tests (Vitest, `frontend/src/`)
-3. end-to-end tests (Playwright with the installed Chrome, `e2e/`); they start their own backend and frontend on ports 8100 and 5174 with a temporary database, so nothing else needs to be running
+1. Prettier and ESLint for the frontend and `e2e/` (recommended TypeScript, React Hooks and jsx-a11y rules; no warnings allowed)
+2. `ruff format` and `ruff check` for the backend
+3. cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's `C901`)
+4. `tsc` for the frontend, `ty` for the backend
+5. gitleaks over the git history and the working tree (the git-ignored `.env` is allowed to hold secrets)
+6. `npm test`: backend unit tests (pytest, `backend/tests/`) and frontend unit tests (Vitest, `frontend/src/`), each needing at least 80% coverage, then the end-to-end tests (Playwright with the installed Chrome, `e2e/`); these start their own backend and frontend on ports 8100 and 5174 with a temporary database, so nothing else needs to be running
 
-It stops at the first suite that fails. Run one suite with `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`. Run `npm test` before calling a piece of work done.
+`npm run check:quick` runs the same checks without the end-to-end tests. `npm run format` fixes the formatting (Prettier and `ruff format`). Run one test suite with `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
+
+Fix what the checks find; don't weaken a rule, raise a limit or add an ignore without asking.

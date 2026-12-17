@@ -63,7 +63,9 @@ export function FormsProvider({ children }: { children: ReactNode }) {
       {children}
       <Sheet open={open !== null} title={open ? titleFor(open) : ''} onClose={close} returnFocus={returnFocus}>
         {open?.kind === 'organization' ? <OrganizationForm organization={open.organization} onDone={close} /> : null}
-        {open?.kind === 'contact' ? <ContactForm contact={open.contact} defaults={open.defaults} onDone={close} /> : null}
+        {open?.kind === 'contact' ? (
+          <ContactForm contact={open.contact} defaults={open.defaults} onDone={close} />
+        ) : null}
         {open?.kind === 'deal' ? <DealForm deal={open.deal} defaults={open.defaults} onDone={close} /> : null}
         {open?.kind === 'activity' ? <ActivityForm activity={open.activity} fixed={open.fixed} onDone={close} /> : null}
       </Sheet>

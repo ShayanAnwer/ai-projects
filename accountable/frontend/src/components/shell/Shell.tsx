@@ -44,7 +44,12 @@ function Sidebar() {
         Accountable
       </Link>
       {NAV.map(({ to, label, icon: Icon, end, count }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => `${styles.nav} ${isActive ? styles.active : ''}`}>
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) => `${styles.nav} ${isActive ? styles.active : ''}`}
+        >
           <Icon aria-hidden="true" />
           {label}
           {count && counts ? (

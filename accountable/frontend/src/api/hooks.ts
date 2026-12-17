@@ -57,11 +57,35 @@ export const INVALIDATES: Record<MutationName, QueryKey[]> = {
   // Organization names show on contacts and deals; counts on the sidebar.
   saveOrganization: [keys.organizations, keys.contacts, keys.deals, keys.meta, keys.timelines],
   deleteOrganization: [keys.organizations, keys.contacts, keys.deals, keys.meta, keys.dashboard, keys.timelines],
-  saveContact: [keys.contacts, keys.organizations, keys.deals, keys.meta, keys.dashboard, keys.timelines, keys.followUps],
-  deleteContact: [keys.contacts, keys.organizations, keys.deals, keys.meta, keys.dashboard, keys.timelines, keys.followUps],
+  saveContact: [
+    keys.contacts,
+    keys.organizations,
+    keys.deals,
+    keys.meta,
+    keys.dashboard,
+    keys.timelines,
+    keys.followUps,
+  ],
+  deleteContact: [
+    keys.contacts,
+    keys.organizations,
+    keys.deals,
+    keys.meta,
+    keys.dashboard,
+    keys.timelines,
+    keys.followUps,
+  ],
   // A deal changes pipeline figures (organizations, dashboard), contact status on Won, and timelines.
   saveDeal: [keys.deals, keys.organizations, keys.contacts, keys.meta, keys.dashboard, keys.timelines],
-  deleteDeal: [keys.deals, keys.organizations, keys.contacts, keys.meta, keys.dashboard, keys.timelines, keys.followUps],
+  deleteDeal: [
+    keys.deals,
+    keys.organizations,
+    keys.contacts,
+    keys.meta,
+    keys.dashboard,
+    keys.timelines,
+    keys.followUps,
+  ],
   moveDeal: [keys.deals, keys.organizations, keys.contacts, keys.dashboard, keys.timelines],
   saveActivity: [keys.timelines, keys.dashboard, keys.followUps, keys.meta],
   deleteActivity: [keys.timelines, keys.dashboard, keys.followUps, keys.meta],
@@ -75,8 +99,10 @@ export function invalidateAfter(client: QueryClient, name: MutationName): Promis
 // ---- queries ------------------------------------------------------------
 
 export const useMeta = () => useQuery({ queryKey: keys.meta, queryFn: () => api.get<Meta>('/meta') })
-export const useDashboard = () => useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>('/dashboard') })
-export const useFollowUps = () => useQuery({ queryKey: keys.followUps, queryFn: () => api.get<FollowUp[]>('/activities/follow-ups') })
+export const useDashboard = () =>
+  useQuery({ queryKey: keys.dashboard, queryFn: () => api.get<Dashboard>('/dashboard') })
+export const useFollowUps = () =>
+  useQuery({ queryKey: keys.followUps, queryFn: () => api.get<FollowUp[]>('/activities/follow-ups') })
 export const useOrganizations = () =>
   useQuery({ queryKey: keys.organizations, queryFn: () => api.get<Organization[]>('/organizations') })
 export const useOrganization = (id: number) =>
@@ -85,7 +111,8 @@ export const useContacts = () => useQuery({ queryKey: keys.contacts, queryFn: ()
 export const useContact = (id: number) =>
   useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<Contact>(`/contacts/${id}`) })
 export const useDeals = () => useQuery({ queryKey: keys.deals, queryFn: () => api.get<Deal[]>('/deals') })
-export const useDeal = (id: number) => useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<Deal>(`/deals/${id}`) })
+export const useDeal = (id: number) =>
+  useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<Deal>(`/deals/${id}`) })
 export const useTimeline = (kind: RecordKind, id: number) =>
   useQuery({ queryKey: keys.timeline(kind, id), queryFn: () => api.get<Activity[]>(`/${kind}/${id}/timeline`) })
 export const useDeleteImpact = (kind: RecordKind, id: number | null) =>
@@ -145,7 +172,8 @@ export function useSaveActivity() {
 export function useSetActivityDone() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, done }: { id: number; done: boolean }) => api.patch<Activity>(`/activities/${id}/done`, { done }),
+    mutationFn: ({ id, done }: { id: number; done: boolean }) =>
+      api.patch<Activity>(`/activities/${id}/done`, { done }),
     onSuccess: () => invalidateAfter(client, 'setActivityDone'),
   })
 }

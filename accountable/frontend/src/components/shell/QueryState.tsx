@@ -3,7 +3,15 @@ import type { ReactNode } from 'react'
 import { ApiError, SERVER_DOWN } from '../../api/client'
 
 /** Shows "Loading…" or a plain error with Retry in place of a screen's data. */
-export function QueryState<T>({ query, children, label = 'Loading…' }: { query: UseQueryResult<T>; children: (data: T) => ReactNode; label?: string }) {
+export function QueryState<T>({
+  query,
+  children,
+  label = 'Loading…',
+}: {
+  query: UseQueryResult<T>
+  children: (data: T) => ReactNode
+  label?: string
+}) {
   if (query.data !== undefined) return <>{children(query.data)}</>
   if (query.isError) return <ErrorMessage error={query.error} onRetry={() => query.refetch()} />
   return (

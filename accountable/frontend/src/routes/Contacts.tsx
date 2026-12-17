@@ -37,7 +37,11 @@ export function Contacts() {
         header: 'Organization',
         sortFn: 'text',
         cell: (c) =>
-          c.row.original.organization_id ? <Link to={`/organizations/${c.row.original.organization_id}`}>{c.getValue()}</Link> : <NoOrganization />,
+          c.row.original.organization_id ? (
+            <Link to={`/organizations/${c.row.original.organization_id}`}>{c.getValue()}</Link>
+          ) : (
+            <NoOrganization />
+          ),
       }),
       h.accessor((c) => c.job_title ?? '', { id: 'job_title', header: 'Job title', sortFn: 'text' }),
       h.accessor((c) => c.email ?? '', {
@@ -46,7 +50,12 @@ export function Contacts() {
         sortFn: 'text',
         cell: (c) => (c.getValue() ? <a href={`mailto:${c.getValue()}`}>{c.getValue()}</a> : null),
       }),
-      h.accessor((c) => c.phone ?? '', { id: 'phone', header: 'Phone', sortFn: 'text', cell: (c) => <span className="mono">{c.getValue()}</span> }),
+      h.accessor((c) => c.phone ?? '', {
+        id: 'phone',
+        header: 'Phone',
+        sortFn: 'text',
+        cell: (c) => <span className="mono">{c.getValue()}</span>,
+      }),
       h.accessor((c) => STATUSES.findIndex((s) => s.key === c.status), {
         id: 'status',
         header: 'Status',
@@ -56,22 +65,36 @@ export function Contacts() {
       h.display({
         id: 'actions',
         header: () => <span className="visually-hidden">Actions</span>,
-        cell: (c) => <RowActions name={c.row.original.name} onEdit={() => forms.openContact(c.row.original)} onDelete={() => setDeleting(c.row.original)} />,
+        cell: (c) => (
+          <RowActions
+            name={c.row.original.name}
+            onEdit={() => forms.openContact(c.row.original)}
+            onDelete={() => setDeleting(c.row.original)}
+          />
+        ),
       }),
     ],
     [forms],
   )
-  const all = query.data ?? []
+  const all = useMemo(() => query.data ?? [], [query.data])
   const shown = useMemo(() => (filter === 'all' ? all : all.filter((c) => c.status === filter)), [all, filter])
   const add = (
-    <button type="button" className="btn" onClick={() => forms.openContact(undefined, filter === 'all' ? undefined : { status: filter })}>
+    <button
+      type="button"
+      className="btn"
+      onClick={() => forms.openContact(undefined, filter === 'all' ? undefined : { status: filter })}
+    >
       <Plus aria-hidden="true" />
       New contact
     </button>
   )
   const options = [
     { value: 'all' as Filter, label: 'All', count: all.length },
-    ...STATUSES.map((s) => ({ value: s.key as Filter, label: s.label, count: all.filter((c) => c.status === s.key).length })),
+    ...STATUSES.map((s) => ({
+      value: s.key as Filter,
+      label: s.label,
+      count: all.filter((c) => c.status === s.key).length,
+    })),
   ]
   return (
     <>

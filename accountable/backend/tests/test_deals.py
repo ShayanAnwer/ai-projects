@@ -1,7 +1,6 @@
 from datetime import date, timedelta
 
 import pytest
-
 from accountable import services
 from accountable.db import deals
 from accountable.errors import Invalid
@@ -54,7 +53,9 @@ def test_missing_organization_or_contact_rejected(conn):
         services.create_deal(conn, {"name": "X", "organization_id": 999, "stage": "new", "value_cents": 0})
     org = make_org(conn)
     with pytest.raises(Invalid) as e:
-        services.create_deal(conn, {"name": "X", "organization_id": org, "contact_id": 999, "stage": "new", "value_cents": 0})
+        services.create_deal(
+            conn, {"name": "X", "organization_id": org, "contact_id": 999, "stage": "new", "value_cents": 0}
+        )
     assert e.value.problems[0]["field"] == "contact_id"
 
 
@@ -76,7 +77,9 @@ def _listed(conn, deal_id):
 
 def test_late_and_expected(conn):
     org = make_org(conn)
-    past = make_deal(conn, "Past", organization_id=org, stage="proposal", value_cents=2_000_000, close_date=TODAY - timedelta(days=1))
+    past = make_deal(
+        conn, "Past", organization_id=org, stage="proposal", value_cents=2_000_000, close_date=TODAY - timedelta(days=1)
+    )
     due_today = make_deal(conn, "Today", organization_id=org, stage="proposal", close_date=TODAY)
     future = make_deal(conn, "Future", organization_id=org, stage="proposal", close_date=TODAY + timedelta(days=5))
     no_date = make_deal(conn, "No date", organization_id=org, stage="proposal")
@@ -109,8 +112,9 @@ def test_list_includes_names(conn):
 
 
 def test_created_at_won_sets_close_date_and_customer(conn):
-    from .conftest import make_contact
     from accountable.db import contacts
+
+    from .conftest import make_contact
 
     org = make_org(conn)
     c = make_contact(conn, organization_id=org)

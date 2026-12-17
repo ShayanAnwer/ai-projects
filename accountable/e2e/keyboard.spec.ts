@@ -13,7 +13,10 @@ test('skip link goes to the content', async ({ page }) => {
 test('every section opens from the sidebar by keyboard', async ({ page }) => {
   await page.goto('/')
   for (const name of ['Organizations', 'Contacts', 'Deals', 'Pipeline', 'Dashboard']) {
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: new RegExp(`^${name}`) }).focus()
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: new RegExp(`^${name}`) })
+      .focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
   }

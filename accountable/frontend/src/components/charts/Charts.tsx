@@ -1,11 +1,29 @@
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  type DotItemDotProps,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { formatMoney, formatMoneyShort } from '../../lib/money'
 import { stage } from '../../lib/stages'
 import type { FunnelColumn, RevenuePoint, WonLostPoint } from './chartData'
 
 const AXIS = { fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fill: 'rgb(7 59 76 / 60%)' }
 const tooltipStyle = {
-  contentStyle: { borderRadius: 8, border: 0, boxShadow: '0 8px 20px rgb(7 59 76 / 15%)', fontFamily: 'Instrument Sans', fontSize: 13 },
+  contentStyle: {
+    borderRadius: 8,
+    border: 0,
+    boxShadow: '0 8px 20px rgb(7 59 76 / 15%)',
+    fontFamily: 'Instrument Sans',
+    fontSize: 13,
+  },
   labelStyle: { fontWeight: 600, color: '#073B4C' },
 }
 
@@ -26,7 +44,15 @@ export function HiddenTable({ caption, head, rows }: { caption: string; head: st
       <tbody>
         {rows.map((r) => (
           <tr key={String(r[0])}>
-            {r.map((c, i) => (i === 0 ? <th key={i} scope="row">{c}</th> : <td key={i}>{c}</td>))}
+            {r.map((c, i) =>
+              i === 0 ? (
+                <th key={i} scope="row">
+                  {c}
+                </th>
+              ) : (
+                <td key={i}>{c}</td>
+              ),
+            )}
           </tr>
         ))}
       </tbody>
@@ -34,11 +60,34 @@ export function HiddenTable({ caption, head, rows }: { caption: string; head: st
   )
 }
 
+/** The current month's dot and figure; the other months get no dot. */
+function CurrentMonthLabel({ cx, cy, index, payload, points, last }: DotItemDotProps & { last: number }) {
+  if (index !== last || cx === undefined || cy === undefined) return <g />
+  const text = `${formatMoney((payload as RevenuePoint).wonCents)} USD`
+  const w = text.length * 7.2 + 16
+  // Above and to the left of the point, as in the mockup, and clear of any higher point it would cover.
+  const left = cx - w - 6
+  const covered = points.flatMap((p) => (p.x !== null && p.y !== null && p.x >= left - 8 ? [p.y] : []))
+  const top = Math.min(cy, ...covered) - 40
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={6} fill="#06D6A0" stroke="#fff" strokeWidth={3} />
+      <rect x={left} y={top} width={w} height={26} rx={8} fill="#073B4C" />
+      <text
+        x={left + w / 2}
+        y={top + 17}
+        textAnchor="middle"
+        fill="#fff"
+        style={{ font: '600 12px JetBrains Mono, monospace' }}
+      >
+        {text}
+      </text>
+    </g>
+  )
+}
+
 export function RevenueChart({ data }: { data: RevenuePoint[] }) {
   const last = data.length - 1
-  // Where each point lands, filled in as LabelList draws them in order, so the
-  // current month's label can sit clear of any higher point it would cover.
-  const points: { x: number; y: number }[] = []
   return (
     <>
       <div aria-hidden="true" style={{ width: '100%', height: 250 }}>
@@ -52,37 +101,36 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
             </defs>
             <CartesianGrid vertical={false} stroke="#EDF2F3" />
             <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
-            <YAxis tick={AXIS} axisLine={false} tickLine={false} width={48} tickCount={4} tickFormatter={(v: number) => formatMoneyShort(v * 100)} />
+            <YAxis
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+              width={48}
+              tickCount={4}
+              tickFormatter={(v: number) => formatMoneyShort(v * 100)}
+            />
             <Tooltip {...tooltipStyle} formatter={(v) => [`${formatMoney(Number(v) * 100)} USD`, 'Won']} />
             {/* Straight segments, as in the mockup: a smoothed curve overshoots the real figures. */}
-            <Area type="linear" dataKey="won" stroke="#06D6A0" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" fill="url(#revenue-fill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false}>
-              <LabelList
-                dataKey="won"
-                content={(props) => {
-                  const { x, y, index, value } = props as { x: number; y: number; index: number; value: number }
-                  points[index] = { x, y }
-                  if (index !== last) return null
-                  const text = `${formatMoney(value * 100)} USD`
-                  const w = text.length * 7.2 + 16
-                  // Above and to the left of the point, as in the mockup, and above the line under it.
-                  const left = x - w - 6
-                  const top = Math.min(y, ...points.filter((p) => p && p.x >= left - 8).map((p) => p.y)) - 40
-                  return (
-                    <g>
-                      <circle cx={x} cy={y} r={6} fill="#06D6A0" stroke="#fff" strokeWidth={3} />
-                      <rect x={left} y={top} width={w} height={26} rx={8} fill="#073B4C" />
-                      <text x={left + w / 2} y={top + 17} textAnchor="middle" fill="#fff" style={{ font: '600 12px JetBrains Mono, monospace' }}>
-                        {text}
-                      </text>
-                    </g>
-                  )
-                }}
-              />
-            </Area>
+            <Area
+              type="linear"
+              dataKey="won"
+              stroke="#06D6A0"
+              strokeWidth={3}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              fill="url(#revenue-fill)"
+              dot={(props) => <CurrentMonthLabel key={props.index} {...props} last={last} />}
+              activeDot={{ r: 5 }}
+              isAnimationActive={false}
+            />
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <HiddenTable caption="Revenue won by month, USD" head={['Month', 'Revenue won']} rows={data.map((d) => [d.label, `${formatMoney(d.wonCents)} USD`])} />
+      <HiddenTable
+        caption="Revenue won by month, USD"
+        head={['Month', 'Revenue won']}
+        rows={data.map((d) => [d.label, `${formatMoney(d.wonCents)} USD`])}
+      />
     </>
   )
 }
@@ -93,18 +141,39 @@ export function WonLostChart({ data }: { data: WonLostPoint[] }) {
     <>
       <div aria-hidden="true" style={{ width: '100%', height: 240 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart accessibilityLayer={false} data={data} stackOffset="sign" margin={{ top: 8, right: 8, left: -16, bottom: 0 }} barCategoryGap="30%">
+          <BarChart
+            accessibilityLayer={false}
+            data={data}
+            stackOffset="sign"
+            margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
+            barCategoryGap="30%"
+          >
             <CartesianGrid vertical={false} stroke="#EDF2F3" />
             <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
-            <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} domain={[-max, max]} tickFormatter={(v: number) => (v === 0 ? '' : String(Math.abs(v)))} />
-            <Tooltip {...tooltipStyle} cursor={{ fill: 'rgb(240 244 245 / 70%)' }} formatter={(v, name) => [Math.abs(Number(v)), name === 'won' ? 'Won' : 'Lost']} />
+            <YAxis
+              tick={AXIS}
+              axisLine={false}
+              tickLine={false}
+              allowDecimals={false}
+              domain={[-max, max]}
+              tickFormatter={(v: number) => (v === 0 ? '' : String(Math.abs(v)))}
+            />
+            <Tooltip
+              {...tooltipStyle}
+              cursor={{ fill: 'rgb(240 244 245 / 70%)' }}
+              formatter={(v, name) => [Math.abs(Number(v)), name === 'won' ? 'Won' : 'Lost']}
+            />
             <ReferenceLine y={0} stroke="#073B4C" strokeOpacity={0.35} />
             <Bar dataKey="won" stackId="a" fill="#06D6A0" radius={4} isAnimationActive={false} />
             <Bar dataKey="lost" stackId="a" fill="#7D9AA4" radius={4} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <HiddenTable caption="Deals won and lost by month" head={['Month', 'Won', 'Lost']} rows={data.map((d) => [d.label, d.won, -d.lost])} />
+      <HiddenTable
+        caption="Deals won and lost by month"
+        head={['Month', 'Won', 'Lost']}
+        rows={data.map((d) => [d.label, d.won, -d.lost])}
+      />
     </>
   )
 }
@@ -130,17 +199,36 @@ export function FunnelChart({ columns }: { columns: FunnelColumn[] }) {
             <g key={c.stage}>
               {prev ? (
                 <>
-                  <path d={`M${x - gap} ${base - ph} L${x} ${base - hh} L${x} ${base} L${x - gap} ${base} Z`} fill={s.color} opacity={0.2} />
-                  <text x={x - gap / 2} y={base + 18} textAnchor="middle" style={{ ...AXIS, fontWeight: 600, fill: '#073B4C' }}>
+                  <path
+                    d={`M${x - gap} ${base - ph} L${x} ${base - hh} L${x} ${base} L${x - gap} ${base} Z`}
+                    fill={s.color}
+                    opacity={0.2}
+                  />
+                  <text
+                    x={x - gap / 2}
+                    y={base + 18}
+                    textAnchor="middle"
+                    style={{ ...AXIS, fontWeight: 600, fill: '#073B4C' }}
+                  >
                     {c.conversion_pct === null ? '–' : `${c.conversion_pct}%`}
                   </text>
                 </>
               ) : null}
               <rect x={x} y={base - hh} width={colW} height={hh} rx={6} fill={s.color} />
-              <text x={x + colW / 2} y={base - hh - 8} textAnchor="middle" style={{ ...AXIS, fontWeight: 600, fill: '#073B4C' }}>
+              <text
+                x={x + colW / 2}
+                y={base - hh - 8}
+                textAnchor="middle"
+                style={{ ...AXIS, fontWeight: 600, fill: '#073B4C' }}
+              >
                 {formatMoneyShort(c.value_cents)}
               </text>
-              <text x={x + colW / 2} y={h - 4} textAnchor="middle" style={{ font: '500 12px Instrument Sans, sans-serif', fill: '#073B4C' }}>
+              <text
+                x={x + colW / 2}
+                y={h - 4}
+                textAnchor="middle"
+                style={{ font: '500 12px Instrument Sans, sans-serif', fill: '#073B4C' }}
+              >
                 {s.label}
               </text>
             </g>
@@ -150,7 +238,12 @@ export function FunnelChart({ columns }: { columns: FunnelColumn[] }) {
       <HiddenTable
         caption="Sales funnel: value reaching each stage, USD"
         head={['Stage', 'Value reached', 'Deals', 'Conversion from the stage before']}
-        rows={columns.map((c) => [stage(c.stage).label, `${formatMoney(c.value_cents)} USD`, c.count, c.conversion_pct === null ? '—' : `${c.conversion_pct}%`])}
+        rows={columns.map((c) => [
+          stage(c.stage).label,
+          `${formatMoney(c.value_cents)} USD`,
+          c.count,
+          c.conversion_pct === null ? '—' : `${c.conversion_pct}%`,
+        ])}
       />
     </>
   )

@@ -131,11 +131,23 @@ export function DataTable<T extends RowData>({
                       <th
                         key={header.id}
                         scope="col"
-                        aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : canSort ? 'none' : undefined}
+                        aria-sort={
+                          sorted === 'asc'
+                            ? 'ascending'
+                            : sorted === 'desc'
+                              ? 'descending'
+                              : canSort
+                                ? 'none'
+                                : undefined
+                        }
                         className={isNum ? styles.numHead : undefined}
                       >
                         {header.isPlaceholder ? null : canSort ? (
-                          <button type="button" className={styles.sortButton} onClick={header.column.getToggleSortingHandler()}>
+                          <button
+                            type="button"
+                            className={styles.sortButton}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
                             <table.FlexRender header={header} />
                             {sorted === 'asc' ? (
                               <ArrowUp aria-hidden="true" />

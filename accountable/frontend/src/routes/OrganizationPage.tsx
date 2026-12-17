@@ -73,8 +73,14 @@ export function OrganizationPage() {
               </section>
               <section className="panel" aria-labelledby="contacts-title">
                 <div className="panel-head">
-                  <h2 id="contacts-title">Contacts <span className="pill">{itsContacts.length}</span></h2>
-                  <button type="button" className="btn secondary small" onClick={() => forms.openContact(undefined, { organizationId: id })}>
+                  <h2 id="contacts-title">
+                    Contacts <span className="pill">{itsContacts.length}</span>
+                  </h2>
+                  <button
+                    type="button"
+                    className="btn secondary small"
+                    onClick={() => forms.openContact(undefined, { organizationId: id })}
+                  >
                     <Plus aria-hidden="true" />
                     Add contact
                   </button>
@@ -97,8 +103,14 @@ export function OrganizationPage() {
               </section>
               <section className="panel" aria-labelledby="deals-title">
                 <div className="panel-head">
-                  <h2 id="deals-title">Deals <span className="pill">{itsDeals.length}</span></h2>
-                  <button type="button" className="btn secondary small" onClick={() => forms.openDeal(undefined, { organizationId: id })}>
+                  <h2 id="deals-title">
+                    Deals <span className="pill">{itsDeals.length}</span>
+                  </h2>
+                  <button
+                    type="button"
+                    className="btn secondary small"
+                    onClick={() => forms.openDeal(undefined, { organizationId: id })}
+                  >
                     <Plus aria-hidden="true" />
                     Add deal
                   </button>
@@ -128,7 +140,9 @@ export function OrganizationPage() {
                 <h2 id="timeline-title">Timeline</h2>
                 <small>Everything with its contacts and deals</small>
               </div>
-              <QueryState query={timeline}>{(entries) => <Timeline entries={entries} kind="organizations" id={id} />}</QueryState>
+              <QueryState query={timeline}>
+                {(entries) => <Timeline entries={entries} kind="organizations" id={id} />}
+              </QueryState>
             </section>
           </div>
         )}

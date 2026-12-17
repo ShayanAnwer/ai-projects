@@ -17,7 +17,7 @@ test('drag a card to another column: stage, probability and figures change', asy
   expect(deal.probability).toBe(25)
   const shown = await columnOrder(page, 'Qualified')
   await page.reload()
-  expect(await columnOrder(page, 'Qualified')).toEqual(shown)
+  await expect.poll(() => columnOrder(page, 'Qualified')).toEqual(shown)
   expect(shown).toContain('Saltmarsh starter plan')
 
   await page.goto('/deals')
@@ -28,18 +28,51 @@ test('drag a card to another column: stage, probability and figures change', asy
 
 test('drag within a column, up and down; the order holds after a reload', async ({ page }) => {
   await page.goto('/pipeline')
-  expect(await columnOrder(page, 'New')).toEqual(['Saltmarsh starter plan', 'Harbor & Pine events package', 'Brightpath clinic rollout', 'Freya Olsen website'])
+  expect(await columnOrder(page, 'New')).toEqual([
+    'Saltmarsh starter plan',
+    'Harbor & Pine events package',
+    'Brightpath clinic rollout',
+    'Freya Olsen website',
+  ])
   await drag(page, card(page, 'Freya Olsen website'), card(page, 'Saltmarsh starter plan'), 'top')
-  await expect.poll(() => columnOrder(page, 'New')).toEqual(['Freya Olsen website', 'Saltmarsh starter plan', 'Harbor & Pine events package', 'Brightpath clinic rollout'])
+  await expect
+    .poll(() => columnOrder(page, 'New'))
+    .toEqual([
+      'Freya Olsen website',
+      'Saltmarsh starter plan',
+      'Harbor & Pine events package',
+      'Brightpath clinic rollout',
+    ])
   await page.waitForLoadState('networkidle')
   await page.reload()
-  expect(await columnOrder(page, 'New')).toEqual(['Freya Olsen website', 'Saltmarsh starter plan', 'Harbor & Pine events package', 'Brightpath clinic rollout'])
+  await expect
+    .poll(() => columnOrder(page, 'New'))
+    .toEqual([
+      'Freya Olsen website',
+      'Saltmarsh starter plan',
+      'Harbor & Pine events package',
+      'Brightpath clinic rollout',
+    ])
 
   await drag(page, card(page, 'Saltmarsh starter plan'), card(page, 'Harbor & Pine events package'))
-  await expect.poll(() => columnOrder(page, 'New')).toEqual(['Freya Olsen website', 'Harbor & Pine events package', 'Saltmarsh starter plan', 'Brightpath clinic rollout'])
+  await expect
+    .poll(() => columnOrder(page, 'New'))
+    .toEqual([
+      'Freya Olsen website',
+      'Harbor & Pine events package',
+      'Saltmarsh starter plan',
+      'Brightpath clinic rollout',
+    ])
   await page.waitForLoadState('networkidle')
   await page.reload()
-  expect(await columnOrder(page, 'New')).toEqual(['Freya Olsen website', 'Harbor & Pine events package', 'Saltmarsh starter plan', 'Brightpath clinic rollout'])
+  await expect
+    .poll(() => columnOrder(page, 'New'))
+    .toEqual([
+      'Freya Olsen website',
+      'Harbor & Pine events package',
+      'Saltmarsh starter plan',
+      'Brightpath clinic rollout',
+    ])
 })
 
 test('drag into an empty column', async ({ page, api }) => {
@@ -82,7 +115,10 @@ test('late cards stand out; search dims cards; Late only', async ({ page }) => {
   await page.getByLabel('Search deals').fill('')
   await expect(page.locator('[data-dimmed]')).toHaveCount(0)
 
-  await page.getByRole('group', { name: 'Show' }).getByRole('button', { name: /Late only/ }).click()
+  await page
+    .getByRole('group', { name: 'Show' })
+    .getByRole('button', { name: /Late only/ })
+    .click()
   await expect(page.locator('[data-dimmed]')).toHaveCount(22)
   await expect(page.getByTestId('board-total')).toContainText('$511,500')
 })

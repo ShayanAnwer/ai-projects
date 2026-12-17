@@ -38,7 +38,11 @@ export function ContactPage() {
                 <Trash2 aria-hidden="true" />
                 Delete
               </button>
-              <button type="button" className="btn" onClick={() => forms.openActivity(undefined, { target: `contact:${id}`, label: contact.name })}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => forms.openActivity(undefined, { target: `contact:${id}`, label: contact.name })}
+              >
                 <PenLine aria-hidden="true" />
                 Log activity
               </button>
@@ -57,7 +61,13 @@ export function ContactPage() {
                 </div>
                 <dl className="details">
                   <dt>Organization</dt>
-                  <dd>{c.organization_id ? <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link> : <NoOrganization />}</dd>
+                  <dd>
+                    {c.organization_id ? (
+                      <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link>
+                    ) : (
+                      <NoOrganization />
+                    )}
+                  </dd>
                   <dt>Job title</dt>
                   <dd>{c.job_title || '—'}</dd>
                   <dt>Email</dt>
@@ -68,11 +78,15 @@ export function ContactPage() {
               </section>
               <section className="panel" aria-labelledby="deals-title">
                 <div className="panel-head">
-                  <h2 id="deals-title">Deals <span className="pill">{itsDeals.length}</span></h2>
+                  <h2 id="deals-title">
+                    Deals <span className="pill">{itsDeals.length}</span>
+                  </h2>
                   <button
                     type="button"
                     className="btn secondary small"
-                    onClick={() => forms.openDeal(undefined, { organizationId: c.organization_id ?? undefined, contactId: id })}
+                    onClick={() =>
+                      forms.openDeal(undefined, { organizationId: c.organization_id ?? undefined, contactId: id })
+                    }
                   >
                     <Plus aria-hidden="true" />
                     Add deal
@@ -102,7 +116,9 @@ export function ContactPage() {
               <div className="panel-head">
                 <h2 id="timeline-title">Timeline</h2>
               </div>
-              <QueryState query={timeline}>{(entries) => <Timeline entries={entries} kind="contacts" id={id} />}</QueryState>
+              <QueryState query={timeline}>
+                {(entries) => <Timeline entries={entries} kind="contacts" id={id} />}
+              </QueryState>
             </section>
           </div>
         )}

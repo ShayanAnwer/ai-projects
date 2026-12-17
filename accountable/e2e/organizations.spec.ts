@@ -22,7 +22,10 @@ test('add, search, sort, edit and delete an organization', async ({ page }) => {
   await name.getByRole('button').click()
   await expect(name).toHaveAttribute('aria-sort', 'descending')
   expect((await firstCells(page))[0]).toBe('Zenith Labs')
-  await page.getByRole('columnheader', { name: /Open pipeline/ }).getByRole('button').click()
+  await page
+    .getByRole('columnheader', { name: /Open pipeline/ })
+    .getByRole('button')
+    .click()
   expect((await firstCells(page))[0]).toMatch(/Granite|Lumen|Northwind|Quartzline|Saltmarsh|Zenith/)
 
   await page.getByRole('button', { name: 'Edit Zenith Labs' }).click()
@@ -54,7 +57,9 @@ test('deleting an organization keeps its contacts and deals, as the dialog says'
   await page.goto('/organizations')
   await page.getByRole('button', { name: 'Delete Northwind Traders' }).click()
   const dialog = page.getByRole('alertdialog', { name: 'Delete Northwind Traders?' })
-  await expect(dialog).toContainText("Its 3 contacts and 2 deals will be kept, with no organization. This can't be undone.")
+  await expect(dialog).toContainText(
+    "Its 3 contacts and 2 deals will be kept, with no organization. This can't be undone.",
+  )
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
   await dialog.getByRole('button', { name: 'Delete' }).click()
   await expect(toast(page, 'Northwind Traders deleted.')).toBeVisible()

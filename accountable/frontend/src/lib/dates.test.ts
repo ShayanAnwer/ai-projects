@@ -1,4 +1,13 @@
-import { daysBehind, formatDate, formatRelative, formatShortDate, formatWhen, lateText, todayISO, toLocalInput } from './dates'
+import {
+  daysBehind,
+  formatDate,
+  formatRelative,
+  formatShortDate,
+  formatWhen,
+  lateText,
+  todayISO,
+  toLocalInput,
+} from './dates'
 
 const now = new Date(2026, 11, 10, 15, 0) // 10 Dec 2026, 15:00 local
 
@@ -36,5 +45,24 @@ describe('dates', () => {
     expect(todayISO(new Date(2026, 11, 11, 0, 1))).toBe('2026-12-11')
     expect(formatDate('2026-12-01')).toBe('1 Dec 2026') // not shifted to 30 Nov by UTC parsing
     expect(toLocalInput(new Date(2026, 11, 10, 0, 5))).toBe('2026-12-10T00:05')
+  })
+})
+
+describe('date edge cases', () => {
+  it('shows nothing for a missing or unreadable date', () => {
+    for (const value of [null, undefined, '', 'not a date']) {
+      expect(formatDate(value)).toBe('')
+      expect(formatShortDate(value)).toBe('')
+    }
+  })
+
+  it('uses the singular for one minute and one hour', () => {
+    expect(formatRelative('2026-12-10T14:59:00', now)).toBe('1 minute ago')
+    expect(formatRelative('2026-12-10T13:30:00', now)).toBe('1 hour ago')
+    expect(formatRelative('2026-12-10T12:00:00', now)).toBe('3 hours ago')
+  })
+
+  it('treats a later time today as a timeline time', () => {
+    expect(formatRelative('2026-12-10T16:00:00', now)).toBe('Today, 16:00')
   })
 })

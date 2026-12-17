@@ -25,7 +25,9 @@ export function Sheet({
           className={styles.sheet}
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => {
-            const first = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('form input:not([type=hidden]):not([type=radio]), form select, form textarea, form [role=combobox]')
+            const first = (e.currentTarget as HTMLElement).querySelector<HTMLElement>(
+              'form input:not([type=hidden]):not([type=radio]), form select, form textarea, form [role=combobox]',
+            )
             if (first) {
               e.preventDefault()
               first.focus()

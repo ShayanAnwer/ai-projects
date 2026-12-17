@@ -6,10 +6,27 @@ const today = '2026-12-10'
 function board() {
   return [
     deal({ id: 1, stage: 'proposal', position: 0, value_cents: 1_000_000, probability: 50, expected_cents: 500_000 }),
-    deal({ id: 2, stage: 'proposal', position: 1, value_cents: 2_000_000, probability: 50, expected_cents: 1_000_000, close_date: '2026-12-01', late: true }),
+    deal({
+      id: 2,
+      stage: 'proposal',
+      position: 1,
+      value_cents: 2_000_000,
+      probability: 50,
+      expected_cents: 1_000_000,
+      close_date: '2026-12-01',
+      late: true,
+    }),
     deal({ id: 3, stage: 'proposal', position: 2, value_cents: 400_000, probability: 50, expected_cents: 200_000 }),
     deal({ id: 4, stage: 'negotiation', position: 0, value_cents: 800_000, probability: 75, expected_cents: 600_000 }),
-    deal({ id: 5, stage: 'won', position: 0, value_cents: 999_900, probability: 100, expected_cents: 999_900, open: false }),
+    deal({
+      id: 5,
+      stage: 'won',
+      position: 0,
+      value_cents: 999_900,
+      probability: 100,
+      expected_cents: 999_900,
+      open: false,
+    }),
   ]
 }
 
@@ -56,11 +73,30 @@ describe('moveDealLocally', () => {
 
   it('Won sets the close date to today and is never late', () => {
     const moved = moveDealLocally(board(), 2, 'won', 1, today).find((d) => d.id === 2)!
-    expect(moved).toMatchObject({ stage: 'won', probability: 100, close_date: today, late: false, open: false, expected_cents: 2_000_000 })
+    expect(moved).toMatchObject({
+      stage: 'won',
+      probability: 100,
+      close_date: today,
+      late: false,
+      open: false,
+      expected_cents: 2_000_000,
+    })
   })
 
   it('leaving Won keeps the close date', () => {
     const moved = moveDealLocally(board(), 5, 'proposal', 0, today).find((d) => d.id === 5)!
     expect(moved).toMatchObject({ stage: 'proposal', probability: 50, close_date: '2027-01-01', open: true })
+  })
+})
+
+describe('ordering and odd input', () => {
+  it('cards with the same position keep the order they were added in', () => {
+    const deals = [deal({ id: 12, stage: 'new', position: 0 }), deal({ id: 11, stage: 'new', position: 0 })]
+    expect(boardColumns(deals).new.map((d) => d.id)).toEqual([11, 12])
+  })
+
+  it('moving a deal that is not on the board changes nothing', () => {
+    const before = board()
+    expect(moveDealLocally(before, 999, 'won', 0, today)).toBe(before)
   })
 })

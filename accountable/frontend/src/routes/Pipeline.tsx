@@ -62,7 +62,14 @@ export function Pipeline() {
           <label htmlFor={searchId} className="visually-hidden">
             Search deals
           </label>
-          <input id={searchId} type="search" placeholder="Search deals" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" />
+          <input
+            id={searchId}
+            type="search"
+            placeholder="Search deals"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            autoComplete="off"
+          />
         </div>
         <Segmented
           label="Show"
@@ -87,4 +94,3 @@ export function Pipeline() {
     </>
   )
 }
-

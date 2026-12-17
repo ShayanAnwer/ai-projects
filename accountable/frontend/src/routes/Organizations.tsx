@@ -37,18 +37,29 @@ export function Organizations() {
         cell: (c) =>
           c.getValue() ? (
             <a href={c.getValue()} target="_blank" rel="noreferrer">
-              {c.getValue().replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+              {c
+                .getValue()
+                .replace(/^https?:\/\/(www\.)?/, '')
+                .replace(/\/$/, '')}
             </a>
           ) : null,
       }),
       h.accessor('contact_count', { header: 'Contacts', sortFn: 'basic' }),
       h.accessor('open_deal_count', { header: 'Open deals', sortFn: 'basic' }),
-      h.accessor('open_pipeline_cents', { header: 'Open pipeline (USD)', sortFn: 'basic', cell: (c) => formatMoney(c.getValue()) }),
+      h.accessor('open_pipeline_cents', {
+        header: 'Open pipeline (USD)',
+        sortFn: 'basic',
+        cell: (c) => formatMoney(c.getValue()),
+      }),
       h.display({
         id: 'actions',
         header: () => <span className="visually-hidden">Actions</span>,
         cell: (c) => (
-          <RowActions name={c.row.original.name} onEdit={() => forms.openOrganization(c.row.original)} onDelete={() => setDeleting(c.row.original)} />
+          <RowActions
+            name={c.row.original.name}
+            onEdit={() => forms.openOrganization(c.row.original)}
+            onDelete={() => setDeleting(c.row.original)}
+          />
         ),
       }),
     ],

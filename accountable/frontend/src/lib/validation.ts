@@ -25,7 +25,9 @@ export function websiteOk(value: string): boolean {
   const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`
   try {
     const parsed = new URL(url)
-    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && HOST.test(parsed.hostname) && !/\s/.test(value)
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') && HOST.test(parsed.hostname) && !/\s/.test(value)
+    )
   } catch {
     return false
   }

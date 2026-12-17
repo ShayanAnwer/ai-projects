@@ -5,7 +5,10 @@ export function StageBadge({ value }: { value: StageKey }) {
   const s = stage(value)
   return (
     <span className="badge" style={{ background: s.badgeBg, color: s.badgeText }}>
-      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 4, background: s.color, display: 'inline-block' }} />
+      <span
+        aria-hidden="true"
+        style={{ width: 8, height: 8, borderRadius: 4, background: s.color, display: 'inline-block' }}
+      />
       {s.label}
     </span>
   )
