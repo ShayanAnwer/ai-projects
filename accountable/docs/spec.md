@@ -34,9 +34,9 @@ It has five sections (Dashboard, Organizations, Contacts, Deals, Pipeline) over 
 
 ### Not in the product
 
-Sign-in, user accounts or several users; a record of who did what; access from other computers; dark mode or phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Sign-in, user accounts or several users; a record of who did what; access from other computers; phone layouts; following the device's own dark mode setting; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
-Target screen: laptop and desktop, 1280 px wide and up; usable down to 1024 px. Light mode only.
+Target screen: laptop and desktop, 1280 px wide and up; usable down to 1024 px. Light mode by default, with a dark mode the user can switch to (see [Light and dark mode](#light-and-dark-mode)).
 
 ---
 
@@ -185,17 +185,18 @@ Lists return everything (no paging). Search and sort happen in the browser.
 
 The design follows mockup B, "Focus" (`docs/mockups/b-focus.html` and `.png`). Where this section and the mockup differ, this section wins.
 
-- Left sidebar, a white rounded panel floating on the `#F0F4F5` page with a 16 px gap around it, filling the window's height and fixed in place: the Accountable wordmark at the top (Instrument Sans, semibold, Midnight, with a round Sea Green mark), then Dashboard, Organizations, Contacts, Deals, Pipeline, each with an icon (Lucide). Organizations, Contacts and Deals show their record count in a small Mono pill. The current section has a Sea Green tint pill behind it and bold text. At the bottom, a small note on the page background when follow-ups are overdue ("3 follow-ups overdue. The oldest is from 2 Dec."), linking to the dashboard's follow-ups; hidden when none are.
+- Left sidebar, a rounded panel floating on the page background with a 16 px gap around it, filling the window's height and fixed in place: the Accountable wordmark at the top (Instrument Sans, semibold, in the ink colour, with a round Sea Green mark), then Dashboard, Organizations, Contacts, Deals, Pipeline, each with an icon (Lucide). Organizations, Contacts and Deals show their record count in a small Mono pill. The current section has a Sea Green tint pill behind it and bold text. At the bottom, the mode toggle, and under it a small note on the page background when follow-ups are overdue ("3 follow-ups overdue. The oldest is from 2 Dec."), linking to the dashboard's follow-ups; hidden when none are.
+- **Mode toggle**: a button with an icon and a visible label for the mode it switches to: a moon and "Dark mode" in light mode, a sun and "Light mode" in dark mode. The sidebar is on every screen, including Page not found, so the toggle is always one click away. See [Light and dark mode](#light-and-dark-mode).
 - Content area with a small uppercase eyebrow line above the page title (the date on the dashboard, a count elsewhere: "15 open deals"), and the page's action buttons on the right ("New deal").
 - If `/api/health` fails, a Raspberry-dark banner across the content: "Can't reach the Accountable server. Check that it's running, then try again." with a Retry button. Each screen shows the same message in place of its data when its request fails.
 - An address that matches no screen shows "Page not found" with "There's nothing at this address." and a link to the dashboard. A record page for a record that doesn't exist says so.
 
 ### Dashboard
 
-The landing page: how sales are going at a glance. A grid of white rounded panels (14 px radius on this screen). Header buttons: "Log activity" (secondary) and "New deal" (primary). Logging from the dashboard opens the activity form with a searchable "For" combobox listing contacts and deals; from a record page that field is filled in and fixed.
+The landing page: how sales are going at a glance. A grid of rounded panels (14 px radius on this screen). Header buttons: "Log activity" (secondary) and "New deal" (primary). Logging from the dashboard opens the activity form with a searchable "For" combobox listing contacts and deals; from a record page that field is filled in and fixed.
 
 1. **Revenue hero** (two thirds wide): on the left, "Revenue won this month" with the figure very large in JetBrains Mono ("$48,500"), "USD · 2 deals won" under it, a Sea Green tint pill with the change against last month ("+28% on November"), and the greeting line in Instrument Serif italic. On the right, the **revenue won by month** line chart: last 12 months including the current one, a 3 px Sea Green line of straight segments (no smoothing, so it never swings past the real figures) with a soft area under it (the one gradient on the page), gridlines at round figures, a larger dot on the current month's point and its label above and to the left, lifted clear of any higher point.
-2. **Three figure tiles** stacked beside the hero: Open pipeline (value, "15 open deals"), Expected revenue (open deals, value × probability, change on last month), Deals won this month (count, change on last month). Each figure in JetBrains Mono with a small "USD" after money; each tile has a rounded icon square tinted in Cerulean, Marigold or Sea Green with the matching dark icon.
+2. **Three figure tiles** stacked beside the hero: Open pipeline (value, "15 open deals"), Expected revenue (open deals, value × probability, change on last month), Deals won this month (count, change on last month). Each figure in JetBrains Mono with a small "USD" after money; each tile has a rounded icon square tinted in Cerulean, Marigold or Sea Green with the icon in the matching text colour.
 3. **Open pipeline by stage** (full width): one block per open stage, filled in its stage colour, side by side, each block's width proportional to its value. Each block shows the stage name, deal count, value (Mono, large) and "expected · usual probability" ("$29,625 expected · 25%"). The Qualified block uses dark Cerulean (`#0B6A8A`) with white text; the others have Midnight text. Under the blocks: open deals count, total value and expected revenue on the left, and on the right the late deals' count and value in Raspberry dark ("3 late deals worth $78,000 USD"). Clicking a block opens the Pipeline.
 4. **Sales funnel**: vertical columns, New to Won, each one's height the value that reached that stage, in its stage colour, with the value above. A deal counts towards every stage up to the furthest open stage it has ever been in, worked out from its stage-change history (a deal created at Proposal counts as having passed New and Qualified); this includes deals now Lost. Won deals count in every stage plus Won. Between columns a faint band in the next stage's colour joins them, with the conversion from the stage before under it ("77%").
 5. **Deals won and lost by month**: bars above and below a line, last 12 months including the current one, rounded at both ends, no "0" label at the baseline. Won goes up in Sea Green, Lost goes down in neutral grey-blue.
@@ -204,7 +205,7 @@ The landing page: how sales are going at a glance. A grid of white rounded panel
 
 Layout from top: hero and tiles; pipeline by stage; funnel (5 columns of 12) and won/lost (7); follow-ups (7) and recent activity (5).
 
-Charts: Recharts. Tooltips show full figures with USD. Each chart has a visually hidden table of its data for screen readers, and charts take no keyboard focus.
+Charts: Recharts, coloured from the tokens, so lines, bars, gridlines, axis text and tooltips follow the mode. Tooltips show full figures with USD. Each chart has a visually hidden table of its data for screen readers, and charts take no keyboard focus.
 
 ### Tables (Organizations, Contacts, Deals)
 
@@ -254,7 +255,7 @@ Two columns: details on the left (about one third), timeline on the right.
 
 ### Keyboard and focus
 
-All actions reachable by keyboard. Visible focus ring: 2 px Cerulean-dark outline with a 2 px offset. Dialogs trap focus and return it to the button that opened them. A "Skip to content" link. Tab order follows reading order.
+All actions reachable by keyboard. Visible focus ring: 2 px outline in `--cerulean-text` with a 2 px offset. Dialogs trap focus and return it to the button that opened them. A "Skip to content" link. Tab order follows reading order.
 
 ---
 
@@ -264,34 +265,51 @@ The brand guidelines take priority over any general design guidance.
 
 ### Type
 
-- Instrument Sans for headings and body. Page titles 28/36 semibold; panel titles 16/24 semibold; body 14/20; table text 14/20; small labels 12/16 medium, letter-spaced, Midnight at 70%. Chart axis text 11 px.
+- Instrument Sans for headings and body. Page titles 28/36 semibold; panel titles 16/24 semibold; body 14/20; table text 14/20; small labels 12/16 medium, letter-spaced, in `--ink-muted`. Chart axis text 11 px.
 - Instrument Serif for the occasional accent only: the dashboard greeting line ("Good morning. Here's how sales are going.") in italic.
 - JetBrains Mono for money, percentages, counts, dates in tables and ids, with tabular figures.
 - Fonts are bundled with the app via `@fontsource/instrument-sans`, `@fontsource/instrument-serif` and `@fontsource/jetbrains-mono`, so they work offline.
 
+### Light and dark mode
+
+- Accountable opens in light mode. The toggle at the bottom of the sidebar switches between light and dark at once, on every screen, with no reload.
+- The choice is remembered in this browser: it is still there after a reload, after closing the browser and after restarting Accountable. A different browser starts in light mode. It is not stored in the database, and `npm run seed` does not reset it.
+- A page opens straight in the remembered mode, with no flash of the other one first.
+- The device's own dark mode setting is ignored.
+- Everything follows the mode: the shell, every section and record page, tables, the board, charts and their tooltips, forms, dialogs and their overlay, toasts, the error banner and empty states.
+- Light mode looks exactly as it did before dark mode existed, apart from the toggle.
+
 ### Colour tokens
 
-The brand colours fill large areas, chart marks, dots and badges with Midnight text. White text on Cerulean or Raspberry, and Sea Green or Marigold text on white, fall below 4.5:1, so small text and white-text buttons use the darker shades below, which all pass.
+Every colour comes from a token defined once, in `src/styles/`, with a light value and a dark value. Components use only the tokens, never a colour of their own and never a mode-specific override, so switching mode is switching the set of values.
 
-| Token | Value | Use |
-|---|---|---|
-| `--ink` | Midnight `#073B4C` | text, icons |
-| `--ink-muted` | `#073B4C` at 70% | secondary text |
-| `--page` | `#F0F4F5` | page background |
-| `--panel` | `#FFFFFF` | panels and cards |
-| `--sea-green` | `#06D6A0` | primary fills, Won, primary button (Midnight text) |
-| `--sea-green-dark` | `#04785A` | Sea Green text on white |
-| `--marigold` | `#FFC145` | Proposal, secondary fills (Midnight text) |
-| `--marigold-dark` | `#8A5A00` | Marigold text on white |
-| `--coral` | `#F78C6B` | Negotiation, tertiary fills (Midnight text) |
-| `--cerulean` | `#118AB2` | Qualified, information fills |
-| `--cerulean-dark` | `#0B6A8A` | links, focus ring, white-text info buttons, the Qualified block |
-| `--raspberry` | `#EF476F` | late, overdue, alert fills and dots |
-| `--raspberry-dark` | `#C0244B` | alert text, error messages, Delete button |
-| `--sea-mist` | `#CDD8DB` | New stage, neutral fills, dividers inside panels |
-| `--neutral` | `#7D9AA4` | Lost stage, Lost bars |
+The brand colours fill large areas, chart marks, dots and badges with Midnight text, in both modes. White text on Cerulean or Raspberry, and Sea Green or Marigold text on white, fall below 4.5:1, so small text uses the `-text` shades below and white-text buttons use the `-dark` fills. In dark mode the `-text` shades are lighter, as the brand asks for text on dark backgrounds. Every pair below passes WCAG 2.1 AA on both the page and a panel in its mode.
 
-Badges use the fill colour at about 20% on white with the matching dark text (Midnight for Marigold and Coral), so they pass AA.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--ink` | Midnight `#073B4C` | Sea Mist `#CDD8DB` | text, icons |
+| `--ink-muted` | `--ink` at 70% | `--ink` at 70% | secondary text |
+| `--page` | `#F0F4F5` | `#04232E` | page background |
+| `--panel` | `#FFFFFF` | `#000000` | panels, cards, sidebar, dialogs, toasts, tooltips, secondary buttons |
+| `--divider` | `#CDD8DB` | `#CDD8DB` at 15% | dividers inside panels, chart gridlines |
+| `--sea-green` | `#06D6A0` | `#06D6A0` | primary fills, Won, primary button (Midnight text) |
+| `--sea-green-text` | `#04785A` | `#06D6A0` | Sea Green text |
+| `--marigold` | `#FFC145` | `#FFC145` | Proposal, secondary fills (Midnight text) |
+| `--marigold-text` | `#8A5A00` | `#FFC145` | Marigold text |
+| `--coral` | `#F78C6B` | `#F78C6B` | Negotiation, tertiary fills (Midnight text) |
+| `--coral-text` | `#073B4C` | `#F78C6B` | Coral badge text |
+| `--cerulean` | `#118AB2` | `#118AB2` | Qualified, information fills |
+| `--cerulean-text` | `#0B6A8A` | `#4FC3E8` | links, focus ring, Cerulean text |
+| `--cerulean-dark` | `#0B6A8A` | `#0B6A8A` | white-text info buttons, the Qualified block |
+| `--raspberry` | `#EF476F` | `#EF476F` | late, overdue, alert fills and dots |
+| `--raspberry-text` | `#C0244B` | `#FF7A98` | alert text, error messages, late dates |
+| `--raspberry-dark` | `#C0244B` | `#C0244B` | Delete button, the unreachable-server banner (white text) |
+| `--sea-mist` | `#CDD8DB` | `#CDD8DB` | New stage, neutral fills |
+| `--neutral` | `#7D9AA4` | `#7D9AA4` | Lost stage, Lost bars |
+
+Where this spec says "Raspberry dark" for text it means `--raspberry-text`; for the Delete button and the banner it means `--raspberry-dark`. "Sea Green tint", "Cerulean tint" and so on mean the fill at a low opacity over the panel or page, in either mode.
+
+Badges and tinted icon squares use the fill colour at about 20% over the panel with the matching `-text` colour (in light mode Midnight for Marigold and Coral; Sea Mist and neutral badges use `--ink`), so they pass AA in both modes.
 
 ### Stage colours
 
@@ -308,9 +326,11 @@ Raspberry is kept for alerts (late deals, overdue follow-ups) and deletes only. 
 
 ### Surfaces and shape
 
-- Panels: white, 12 px radius, no outline, a very soft shadow (`0 1px 2px rgb(7 59 76 / 6%)`). No single-edge borders, no rule across the top of the page.
-- Cards on the board: white, 10 px radius, lift a little on hover and while dragging.
-- Buttons: primary Sea Green with Midnight text; secondary white with Midnight text on the page background; destructive Raspberry dark with white text. 8 px radius, 36 px tall.
+- Panels: `--panel` (white in light mode, black in dark), 12 px radius, no outline, a very soft shadow in light mode (`0 1px 2px rgb(7 59 76 / 6%)`) and none in dark. No single-edge borders, no rule across the top of the page.
+- Cards on the board: `--panel`, 10 px radius, lift a little on hover and while dragging.
+- Pipeline columns: the stage colour at a light tint over the page in light mode, and at about 12% over the page in dark mode.
+- Buttons: primary Sea Green with Midnight text in both modes; secondary `--panel` with `--ink` text on the page background; destructive `--raspberry-dark` with white text. 8 px radius, 36 px tall.
+- Dialog overlay: Midnight at low opacity in light mode, black at low opacity in dark.
 - 8 px spacing grid. Gradients only on the revenue line chart's area.
 
 ### Words
@@ -327,7 +347,7 @@ Plain and short. "New deal", "Log activity", "Mark done". No exclamation marks. 
 - `src/routes/` React Router: `/` dashboard, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`, and a not-found page for anything else.
 - `src/components/` shell, DataTable, forms, timeline, badges, dialogs, charts, board.
 - `src/lib/` money and date formatting, stage metadata (labels, colours, probabilities, mirroring `backend/accountable/stages.py`), deal helpers (open, late, expected), validation.
-- `src/styles/` tokens as CSS custom properties; CSS Modules for components.
+- `src/styles/` tokens as CSS custom properties, with a light set and a dark set; CSS Modules for components.
 
 Libraries: React Router, TanStack Query, TanStack Table, Recharts, dnd-kit, React Hook Form, Zod, Radix UI primitives, Sonner, Lucide icons, date-fns, @fontsource.
 
@@ -380,7 +400,7 @@ Root `package.json` with `frontend` as a workspace and `"engines": {"node": ">=2
 
 - **Backend (pytest)**, against a temporary database with a fixed "today": every business rule in section 4, validation messages, delete impact counts and outcomes, timelines, dashboard figures against hand-worked data, board moves and renumbering, the sample data.
 - **Frontend (Vitest + Testing Library)**: money and date formatting, late logic, stage metadata, form validation and focus, probability on stage change, server 422s on the field, table search and sort, the delete dialog, board figures, chart data, and query invalidation for each change.
-- **End to end (Playwright with the installed Chrome, `channel: 'chrome'`)**: starts its own backend on port 8100 with a temporary database, reseeded fresh for every test, "today" fixed to 10 Dec 2026, and a production build of the frontend served by `vite preview` on port 5174, so it can run alongside `npm run dev` and never touches real data. Any console error or page error fails the test. Covers: landing on the dashboard; add, search, sort, edit and delete in each table; the contact status filter; dragging a card between columns, within a column and into an empty one, and checking it after a reload; adding a deal in a column; logging an activity with a follow-up and seeing it on the dashboard and timelines; marking a deal Won and checking the close date, contact status and dashboard; deletes with linked records; required-field errors; persistence across a backend restart and `npm run seed`; a keyboard-only path through a form and a board move; empty lists, missing records and an unreachable backend; an axe (WCAG 2.1 AA) check of every screen, a form with errors and a delete dialog.
+- **End to end (Playwright with the installed Chrome, `channel: 'chrome'`)**: starts its own backend on port 8100 with a temporary database, reseeded fresh for every test, "today" fixed to 10 Dec 2026, and a production build of the frontend served by `vite preview` on port 5174, so it can run alongside `npm run dev` and never touches real data. Any console error or page error fails the test. Covers: landing on the dashboard; add, search, sort, edit and delete in each table; the contact status filter; dragging a card between columns, within a column and into an empty one, and checking it after a reload; adding a deal in a column; logging an activity with a follow-up and seeing it on the dashboard and timelines; marking a deal Won and checking the close date, contact status and dashboard; deletes with linked records; required-field errors; persistence across a backend restart and `npm run seed`; a keyboard-only path through a form and a board move; empty lists, missing records and an unreachable backend; switching to dark mode with the toggle, the mode still dark after a reload, and switching back; an axe (WCAG 2.1 AA) check of every screen, a form with errors and a delete dialog, in light mode and again in dark mode.
 
 Passing tests is necessary but not enough: before a change is called done, someone uses what it touches end to end in a real browser, the way a salesperson would, checks each screen by eye and sees no errors in the console.
 
