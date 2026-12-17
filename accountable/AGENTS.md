@@ -16,6 +16,8 @@ When a change alters what the product does, update `docs/spec.md` as part of tha
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+Before calling a change built, go through its `plan.md` Proof section one item at a time and point to the test that checks each one. Items are easy to drop silently when a nearby test seems to cover them. If one can't be tested or is no longer wanted, say so and why; don't leave it out.
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 
 ## Checks and tests

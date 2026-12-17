@@ -1,4 +1,4 @@
-The MVP is built: all nine phases of `docs/changes/mvp/plan.md` (0–8) are done and `npm test` is green (158 backend, 61 frontend unit and 46 end-to-end tests).
+The MVP and dark mode are built, and `npm test` is green (158 backend, 333 frontend unit and 58 end-to-end tests).
 
 ## Install and run
 
@@ -18,6 +18,8 @@ Open http://localhost:5173. The first start creates `backend/data/accountable.db
 - If port 5173 or 8000 is taken, stop whatever is using it (often an earlier `npm run dev`) and try again.
 
 ## Log
+
+- 2026-12-17: **Harness improved after dark mode.** Proof items in the plan were dropped twice in this change, so `AGENTS.md` now asks for each Proof item to be matched to a test before a change is called built, and `docs/REVIEW.md` checks them one by one. `docs/IMPROVE.md` now counts repeats within one change, leaves one-off mistakes to the review, and ends with a report to the person. The test counts at the top of this file were brought up to date.
 
 - 2026-12-17: **Dark mode** (`docs/changes/dark-mode/`).
   - A toggle at the bottom of the sidebar, above the overdue note, switches between light and dark on every screen. The choice is kept in this browser's localStorage (`accountable-theme`). A short inline script in `index.html` applies it before the first paint, so a dark page never flashes light. Light is the default, and the device's own setting is ignored.
