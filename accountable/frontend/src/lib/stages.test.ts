@@ -43,17 +43,16 @@ describe('stages', () => {
     expect(usualProbability('qualified')).toBe(25)
   })
 
-  it('uses the agreed colours (concern 3)', () => {
-    const colours = Object.fromEntries(STAGES.map((s) => [s.key, s.color]))
-    expect(colours).toEqual({
-      new: '#CDD8DB',
-      qualified: '#118AB2',
-      proposal: '#FFC145',
-      negotiation: '#F78C6B',
-      won: '#06D6A0',
-      lost: '#7D9AA4',
-    })
-    expect(STAGES.find((s) => s.key === 'qualified')?.onColor).toBe('#FFFFFF')
+  it("takes each stage's colours from its tokens, so they follow the mode", () => {
+    for (const s of STAGES) {
+      expect(s.color).toBe(`var(--stage-${s.key})`)
+      expect(s.tint).toBe(`var(--stage-${s.key}-tint)`)
+      expect(s.badgeBg).toBe(`var(--stage-${s.key}-badge)`)
+      expect(s.badgeText).toBe(`var(--stage-${s.key}-badge-text)`)
+    }
+    expect(stage('qualified').solid).toBe('var(--cerulean-dark)')
+    expect(stage('qualified').onColor).toBe('var(--on-fill)')
+    expect(stage('proposal').onColor).toBe('var(--on-bright)')
   })
 
   it("matches the backend's /api/meta", { timeout: 60_000 }, () => {

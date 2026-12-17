@@ -105,3 +105,10 @@ export const rowCount = (page: Page, text: string) =>
 
 /** A toast, by its text (several can be on screen at once). */
 export const toast = (page: Page, text: string) => page.locator('[data-sonner-toast]').filter({ hasText: text }).first()
+
+export type Mode = 'light' | 'dark'
+
+/** Opens every page of this test in the given mode, as if the user had chosen it before. */
+export async function useMode(page: Page, mode: Mode) {
+  await page.addInitScript((m) => localStorage.setItem('accountable-theme', m), mode)
+}

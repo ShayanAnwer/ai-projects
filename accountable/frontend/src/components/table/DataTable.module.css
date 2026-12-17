@@ -58,7 +58,7 @@
 }
 .table td {
   padding: 10px 12px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--divider);
   vertical-align: middle;
 }
 .table td:first-child,
@@ -75,7 +75,7 @@
   overflow-x: auto;
 }
 .table tbody tr:hover td {
-  background: rgb(240 244 245 / 60%);
+  background: var(--row-hover);
 }
 .numHead {
   text-align: right !important;

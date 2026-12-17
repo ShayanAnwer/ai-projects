@@ -13,7 +13,7 @@ export interface Stage {
   color: string
   /** Text on top of a full `color` fill. */
   onColor: string
-  /** Light column background on the board. */
+  /** Column background on the board. */
   tint: string
   /** Background for white or ink text in solid blocks (meets 4.5:1). */
   solid: string
@@ -22,78 +22,70 @@ export interface Stage {
   badgeText: string
 }
 
+/** A stage's colours, as references to its tokens in styles/tokens.css, so they follow the mode. */
+function stageColours(key: StageKey): Pick<Stage, 'color' | 'tint' | 'badgeBg' | 'badgeText'> {
+  return {
+    color: `var(--stage-${key})`,
+    tint: `var(--stage-${key}-tint)`,
+    badgeBg: `var(--stage-${key}-badge)`,
+    badgeText: `var(--stage-${key}-badge-text)`,
+  }
+}
+
 export const STAGES: Stage[] = [
   {
     key: 'new',
     label: 'New',
     probability: 10,
     open: true,
-    color: '#CDD8DB',
-    solid: '#CDD8DB',
-    onColor: '#073B4C',
-    tint: 'rgb(205 216 219 / 55%)',
-    badgeBg: 'rgb(205 216 219 / 70%)',
-    badgeText: '#073B4C',
+    ...stageColours('new'),
+    solid: 'var(--stage-new)',
+    onColor: 'var(--on-bright)',
   },
   {
     key: 'qualified',
     label: 'Qualified',
     probability: 25,
     open: true,
-    color: '#118AB2',
-    solid: '#0B6A8A',
-    onColor: '#FFFFFF',
-    tint: 'rgb(17 138 178 / 12%)',
-    badgeBg: 'rgb(17 138 178 / 16%)',
-    badgeText: '#0B6A8A',
+    ...stageColours('qualified'),
+    solid: 'var(--cerulean-dark)',
+    onColor: 'var(--on-fill)',
   },
   {
     key: 'proposal',
     label: 'Proposal',
     probability: 50,
     open: true,
-    color: '#FFC145',
-    solid: '#FFC145',
-    onColor: '#073B4C',
-    tint: 'rgb(255 193 69 / 20%)',
-    badgeBg: 'rgb(255 193 69 / 30%)',
-    badgeText: '#073B4C',
+    ...stageColours('proposal'),
+    solid: 'var(--stage-proposal)',
+    onColor: 'var(--on-bright)',
   },
   {
     key: 'negotiation',
     label: 'Negotiation',
     probability: 75,
     open: true,
-    color: '#F78C6B',
-    solid: '#F78C6B',
-    onColor: '#073B4C',
-    tint: 'rgb(247 140 107 / 18%)',
-    badgeBg: 'rgb(247 140 107 / 26%)',
-    badgeText: '#073B4C',
+    ...stageColours('negotiation'),
+    solid: 'var(--stage-negotiation)',
+    onColor: 'var(--on-bright)',
   },
   {
     key: 'won',
     label: 'Won',
     probability: 100,
     open: false,
-    color: '#06D6A0',
-    solid: '#06D6A0',
-    onColor: '#073B4C',
-    tint: 'rgb(6 214 160 / 15%)',
-    badgeBg: 'rgb(6 214 160 / 20%)',
-    badgeText: '#04785A',
+    ...stageColours('won'),
+    solid: 'var(--stage-won)',
+    onColor: 'var(--on-bright)',
   },
   {
     key: 'lost',
     label: 'Lost',
     probability: 0,
     open: false,
-    color: '#7D9AA4',
-    solid: '#7D9AA4',
-    onColor: '#073B4C',
-    tint: 'rgb(125 154 164 / 18%)',
-    badgeBg: 'rgb(125 154 164 / 20%)',
-    badgeText: '#073B4C',
+    ...stageColours('lost'),
+    solid: 'var(--stage-lost)',
+    onColor: 'var(--on-bright)',
   },
 ]
 
@@ -115,10 +107,16 @@ export function usualProbability(key: StageKey): number {
   return byKey[key].probability
 }
 
+/** Contact statuses share the badge colours of the stage they match. */
+function badgeOf(key: StageKey): { badgeBg: string; badgeText: string } {
+  const { badgeBg, badgeText } = stageColours(key)
+  return { badgeBg, badgeText }
+}
+
 export const STATUSES: { key: StatusKey; label: string; badgeBg: string; badgeText: string }[] = [
-  { key: 'lead', label: 'Lead', badgeBg: 'rgb(205 216 219 / 70%)', badgeText: '#073B4C' },
-  { key: 'qualified', label: 'Qualified', badgeBg: 'rgb(17 138 178 / 16%)', badgeText: '#0B6A8A' },
-  { key: 'customer', label: 'Customer', badgeBg: 'rgb(6 214 160 / 20%)', badgeText: '#04785A' },
+  { key: 'lead', label: 'Lead', ...badgeOf('new') },
+  { key: 'qualified', label: 'Qualified', ...badgeOf('qualified') },
+  { key: 'customer', label: 'Customer', ...badgeOf('won') },
 ]
 
 export function statusLabel(key: StatusKey): string {

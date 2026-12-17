@@ -43,11 +43,11 @@
   height: 14px;
 }
 .up {
-  color: var(--sea-green-dark);
+  color: var(--sea-green-text);
   background: var(--sea-green-tint);
 }
 .down {
-  color: var(--raspberry-dark);
+  color: var(--raspberry-text);
   background: var(--raspberry-tint);
 }
 .flat {
@@ -157,7 +157,7 @@
   color: var(--ink);
 }
 .stripFoot .lateFig {
-  color: var(--raspberry-dark);
+  color: var(--raspberry-text);
 }
 .legend {
   display: inline-flex;
@@ -208,7 +208,7 @@
 }
 .alertCount {
   background: var(--raspberry-dark);
-  color: #fff;
+  color: var(--on-fill);
   border-radius: 8px;
   padding: 0 6px;
 }
@@ -225,13 +225,13 @@
   padding: 12px 4px;
 }
 .task + .task {
-  box-shadow: 0 -1px 0 var(--line);
+  box-shadow: 0 -1px 0 var(--divider);
 }
 .task input {
   width: 18px;
   height: 18px;
   margin: 1px 0 0;
-  accent-color: var(--sea-green-dark);
+  accent-color: var(--sea-green-text);
 }
 .taskText {
   font-weight: 500;
@@ -261,7 +261,7 @@
   height: 12px;
 }
 .overdueDate {
-  color: var(--raspberry-dark);
+  color: var(--raspberry-text);
 }
 .feed {
   list-style: none;
@@ -282,7 +282,7 @@
   top: 36px;
   bottom: -6px;
   width: 2px;
-  background: var(--line);
+  background: var(--divider);
 }
 .feedItem:last-child::before {
   display: none;

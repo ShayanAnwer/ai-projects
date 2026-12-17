@@ -19,6 +19,17 @@ Open http://localhost:5173. The first start creates `backend/data/accountable.db
 
 ## Log
 
+- 2026-12-17: **Dark mode** (`docs/changes/dark-mode/`).
+  - A toggle at the bottom of the sidebar, above the overdue note, switches between light and dark on every screen. The choice is kept in this browser's localStorage (`accountable-theme`). A short inline script in `index.html` applies it before the first paint, so a dark page never flashes light. Light is the default, and the device's own setting is ignored.
+  - Every colour now lives in `frontend/src/styles/tokens.css`: the light set on `:root`, the dark set on `:root[data-theme='dark']` (`#04232E` page, black panels, Sea Mist ink, lighter `-text` shades). Stage colours in `stages.ts`, the charts, the board, dialogs, sheets and toasts all use token references. Text tokens were renamed to `--*-text`, and `--line` became `--divider`.
+  - Light mode was compared pixel for pixel against screenshots taken before the change, on every screen, a form with errors and a delete dialog: no difference apart from the toggle.
+  - Tests:
+    - unit tests for the theme code and the toggle, and for the toggle's place in the sidebar
+    - `tokens.test.ts`, which checks the contrast of every text and background pair in both modes, and fails if a colour is written outside `tokens.css`
+    - `e2e/theme.spec.ts`: toggling, remembered after a reload with no flash, every section, dialogs and toasts
+    - the axe checks now run in light and in dark mode
+  - Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
+
 - 2026-12-16: **CI.** `.github/workflows/ci.yml` at the git root (one folder up; GitHub only reads workflows there) runs one job, `check`, on every push to any branch. It installs gitleaks 8.30.1 (checksum verified) and scans the whole repo's history first, then sets up Node 26 and the latest uv, installs with `npm ci` and `uv sync --locked`, and runs `npm run check` in `accountable/` with the runner's Google Chrome. On failure it uploads the Playwright HTML report, which Playwright now writes when `CI` is set. No secrets.
 
 - 2026-12-16: **Hooks.**

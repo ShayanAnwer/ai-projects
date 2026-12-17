@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgb(7 59 76 / 28%);
+  background: var(--overlay);
   z-index: 50;
 }
 .alert {
@@ -14,7 +14,7 @@
   background: var(--panel);
   border-radius: 14px;
   padding: 24px;
-  box-shadow: 0 16px 40px rgb(7 59 76 / 20%);
+  box-shadow: var(--shadow-dialog);
 }
 .title {
   font-size: 18px;

@@ -70,6 +70,14 @@ describe('Shell', () => {
     expect(note).toHaveAttribute('href', '/?followups=overdue#follow-ups')
   })
 
+  it('has the mode toggle in the sidebar, above the overdue note', async () => {
+    mockFetch({ '/meta': meta({ overdue: { count: 2, oldest_date: '2026-12-03' } }), '/health': { status: 'ok' } })
+    renderShell('/pipeline')
+    const note = await within(nav()).findByRole('link', { name: /2 follow-ups overdue/ })
+    const toggle = within(nav()).getByRole('button', { name: 'Dark mode' })
+    expect(toggle.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('shows a banner with Retry when the server is down', async () => {
     mockFetch({ '/meta': meta(), '/health': new Response(null, { status: 503 }) })
     const client = renderShell()

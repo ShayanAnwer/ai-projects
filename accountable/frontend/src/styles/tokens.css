@@ -1,30 +1,82 @@
-/* Colour tokens, type and shape (spec section 6). */
+/*
+ * Colour tokens, type and shape (spec section 7). Every colour in the app comes from here:
+ * the light set on :root, the dark set on :root[data-theme='dark'].
+ */
 :root {
   --ink: #073b4c;
   --ink-muted: rgb(7 59 76 / 70%);
-  --ink-faint: rgb(7 59 76 / 45%);
+  --ink-soft: rgb(7 59 76 / 88%);
   --page: #f0f4f5;
   --panel: #ffffff;
-  --line: #edf2f3;
+  --divider: #edf2f3;
+
+  /* Text on fills: white on the dark fills, Midnight on the bright ones, in both modes. */
+  --on-fill: #ffffff;
+  --on-bright: #073b4c;
+  /* Text on an --ink background (skip link, chart label). */
+  --on-ink: #ffffff;
 
   --sea-green: #06d6a0;
-  --sea-green-dark: #04785a;
+  --sea-green-text: #04785a;
   --marigold: #ffc145;
-  --marigold-dark: #8a5a00;
+  --marigold-text: #8a5a00;
   --coral: #f78c6b;
-  --coral-dark: #a3401f;
+  --coral-text: #073b4c;
   --cerulean: #118ab2;
+  --cerulean-text: #0b6a8a;
   --cerulean-dark: #0b6a8a;
   --raspberry: #ef476f;
+  --raspberry-text: #c0244b;
   --raspberry-dark: #c0244b;
   --sea-mist: #cdd8db;
   --neutral: #7d9aa4;
-  --neutral-dark: #4a6670;
 
   --sea-green-tint: rgb(6 214 160 / 18%);
   --cerulean-tint: rgb(17 138 178 / 14%);
   --marigold-tint: rgb(255 193 69 / 26%);
   --raspberry-tint: rgb(239 71 111 / 14%);
+
+  /* Stages: fill, board column tint, badge fill and badge text. */
+  --stage-new: var(--sea-mist);
+  --stage-qualified: var(--cerulean);
+  --stage-proposal: var(--marigold);
+  --stage-negotiation: var(--coral);
+  --stage-won: var(--sea-green);
+  --stage-lost: var(--neutral);
+  --stage-new-tint: rgb(205 216 219 / 55%);
+  --stage-qualified-tint: rgb(17 138 178 / 12%);
+  --stage-proposal-tint: rgb(255 193 69 / 20%);
+  --stage-negotiation-tint: rgb(247 140 107 / 18%);
+  --stage-won-tint: rgb(6 214 160 / 15%);
+  --stage-lost-tint: rgb(125 154 164 / 18%);
+  --stage-new-badge: rgb(205 216 219 / 70%);
+  --stage-qualified-badge: rgb(17 138 178 / 16%);
+  --stage-proposal-badge: rgb(255 193 69 / 30%);
+  --stage-negotiation-badge: rgb(247 140 107 / 26%);
+  --stage-won-badge: rgb(6 214 160 / 20%);
+  --stage-lost-badge: rgb(125 154 164 / 20%);
+  --stage-new-badge-text: var(--ink);
+  --stage-qualified-badge-text: var(--cerulean-text);
+  --stage-proposal-badge-text: var(--ink);
+  --stage-negotiation-badge-text: var(--ink);
+  --stage-won-badge-text: var(--sea-green-text);
+  --stage-lost-badge-text: var(--ink);
+
+  /* Interaction and overlays. */
+  --row-hover: rgb(240 244 245 / 60%);
+  --board-track: rgb(255 255 255 / 70%);
+  --board-add: rgb(255 255 255 / 55%);
+  --overlay: rgb(7 59 76 / 28%);
+
+  /* Toasts: Sonner's own light colours, kept as they were. */
+  --toast-bg: #ffffff;
+  --toast-border: hsl(0deg 0% 93%);
+  --toast-text: hsl(0deg 0% 9%);
+
+  /* Charts. */
+  --chart-axis: rgb(7 59 76 / 60%);
+  --chart-grid: var(--divider);
+  --chart-cursor: rgb(240 244 245 / 70%);
 
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
@@ -35,5 +87,65 @@
   --radius-control: 8px;
   --shadow: 0 1px 2px rgb(7 59 76 / 6%);
   --shadow-lift: 0 8px 20px rgb(7 59 76 / 12%);
-  --focus: 2px solid var(--cerulean-dark);
+  --shadow-tooltip: 0 8px 20px rgb(7 59 76 / 15%);
+  --shadow-popover: 0 12px 32px rgb(7 59 76 / 18%);
+  --shadow-dialog: 0 16px 40px rgb(7 59 76 / 20%);
+  --focus: 2px solid var(--cerulean-text);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ink: #cdd8db;
+  --ink-muted: rgb(205 216 219 / 70%);
+  --ink-soft: rgb(205 216 219 / 88%);
+  --page: #04232e;
+  --panel: #000000;
+  --divider: rgb(205 216 219 / 15%);
+
+  --on-ink: #073b4c;
+
+  --sea-green-text: #06d6a0;
+  --marigold-text: #ffc145;
+  --coral-text: #f78c6b;
+  --cerulean-text: #4fc3e8;
+  --raspberry-text: #ff7a98;
+
+  --sea-green-tint: rgb(6 214 160 / 18%);
+  --cerulean-tint: rgb(17 138 178 / 24%);
+  --marigold-tint: rgb(255 193 69 / 20%);
+  --raspberry-tint: rgb(239 71 111 / 20%);
+
+  --stage-new-tint: rgb(205 216 219 / 12%);
+  --stage-qualified-tint: rgb(17 138 178 / 12%);
+  --stage-proposal-tint: rgb(255 193 69 / 12%);
+  --stage-negotiation-tint: rgb(247 140 107 / 12%);
+  --stage-won-tint: rgb(6 214 160 / 12%);
+  --stage-lost-tint: rgb(125 154 164 / 12%);
+  --stage-new-badge: rgb(205 216 219 / 20%);
+  --stage-qualified-badge: rgb(17 138 178 / 24%);
+  --stage-proposal-badge: rgb(255 193 69 / 20%);
+  --stage-negotiation-badge: rgb(247 140 107 / 20%);
+  --stage-won-badge: rgb(6 214 160 / 20%);
+  --stage-lost-badge: rgb(125 154 164 / 20%);
+  --stage-proposal-badge-text: var(--marigold-text);
+  --stage-negotiation-badge-text: var(--coral-text);
+
+  --row-hover: rgb(205 216 219 / 6%);
+  --board-track: rgb(0 0 0 / 35%);
+  --board-add: rgb(0 0 0 / 30%);
+  --overlay: rgb(0 0 0 / 55%);
+
+  --toast-bg: var(--panel);
+  --toast-border: var(--divider);
+  --toast-text: var(--ink);
+
+  --chart-axis: rgb(205 216 219 / 70%);
+  --chart-cursor: rgb(205 216 219 / 8%);
+
+  --shadow: 0 0 0 transparent;
+  --shadow-lift: 0 8px 20px rgb(0 0 0 / 50%);
+  --shadow-tooltip: 0 8px 20px rgb(0 0 0 / 50%);
+  --shadow-popover: 0 12px 32px rgb(0 0 0 / 55%);
+  --shadow-dialog: 0 16px 40px rgb(0 0 0 / 60%);
 }

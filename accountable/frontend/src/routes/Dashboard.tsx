@@ -103,7 +103,7 @@ function DashboardGrid({ d }: { d: Figures }) {
           note={`${d.open_pipeline.count} open deals`}
           icon={<Layers />}
           bg="var(--cerulean-tint)"
-          fg="var(--cerulean-dark)"
+          fg="var(--cerulean-text)"
         />
         <Tile
           label="Expected revenue"
@@ -112,7 +112,7 @@ function DashboardGrid({ d }: { d: Figures }) {
           note={expectedChange ?? 'Open deals, value × probability'}
           icon={<Target />}
           bg="var(--marigold-tint)"
-          fg="var(--marigold-dark)"
+          fg="var(--marigold-text)"
         />
         <Tile
           label="Deals won this month"
@@ -120,7 +120,7 @@ function DashboardGrid({ d }: { d: Figures }) {
           note={countChangeText(d.won_count_change, lastMonth)}
           icon={<Trophy />}
           bg="var(--sea-green-tint)"
-          fg="var(--sea-green-dark)"
+          fg="var(--sea-green-text)"
           testId="won-count"
         />
       </div>
@@ -140,10 +140,10 @@ function DashboardGrid({ d }: { d: Figures }) {
           <h2 id="wonlost-title">Deals won and lost</h2>
           <small className={styles.legend}>
             <span>
-              <i className={styles.dot} style={{ background: '#06D6A0' }} /> Won
+              <i className={styles.dot} style={{ background: 'var(--stage-won)' }} /> Won
             </span>
             <span>
-              <i className={styles.dot} style={{ background: '#7D9AA4' }} /> Lost
+              <i className={styles.dot} style={{ background: 'var(--stage-lost)' }} /> Lost
             </span>
           </small>
         </div>

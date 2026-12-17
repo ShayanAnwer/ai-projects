@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { SERVER_DOWN } from '../../api/client'
 import { useHealth, useMeta } from '../../api/hooks'
 import { formatShortDate } from '../../lib/dates'
+import { ThemeToggle } from './ThemeToggle'
 import styles from './Shell.module.css'
 
 const NAV = [
@@ -60,7 +61,10 @@ function Sidebar() {
           ) : null}
         </NavLink>
       ))}
-      <OverdueNote />
+      <div className={styles.foot}>
+        <ThemeToggle />
+        <OverdueNote />
+      </div>
     </nav>
   )
 }

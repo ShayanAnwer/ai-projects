@@ -15,16 +15,18 @@ import { formatMoney, formatMoneyShort } from '../../lib/money'
 import { stage } from '../../lib/stages'
 import type { FunnelColumn, RevenuePoint, WonLostPoint } from './chartData'
 
-const AXIS = { fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fill: 'rgb(7 59 76 / 60%)' }
+const AXIS = { fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fill: 'var(--chart-axis)' }
 const tooltipStyle = {
   contentStyle: {
     borderRadius: 8,
     border: 0,
-    boxShadow: '0 8px 20px rgb(7 59 76 / 15%)',
+    boxShadow: 'var(--shadow-tooltip)',
+    backgroundColor: 'var(--panel)',
+    color: 'var(--ink)',
     fontFamily: 'Instrument Sans',
     fontSize: 13,
   },
-  labelStyle: { fontWeight: 600, color: '#073B4C' },
+  labelStyle: { fontWeight: 600, color: 'var(--ink)' },
 }
 
 /** A visually hidden table with the chart's figures, for screen readers. */
@@ -71,13 +73,13 @@ function CurrentMonthLabel({ cx, cy, index, payload, points, last }: DotItemDotP
   const top = Math.min(cy, ...covered) - 40
   return (
     <g>
-      <circle cx={cx} cy={cy} r={6} fill="#06D6A0" stroke="#fff" strokeWidth={3} />
-      <rect x={left} y={top} width={w} height={26} rx={8} fill="#073B4C" />
+      <circle cx={cx} cy={cy} r={6} fill="var(--sea-green)" stroke="var(--panel)" strokeWidth={3} />
+      <rect x={left} y={top} width={w} height={26} rx={8} fill="var(--ink)" />
       <text
         x={left + w / 2}
         y={top + 17}
         textAnchor="middle"
-        fill="#fff"
+        fill="var(--on-ink)"
         style={{ font: '600 12px JetBrains Mono, monospace' }}
       >
         {text}
@@ -95,11 +97,11 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
           <AreaChart accessibilityLayer={false} data={data} margin={{ top: 46, right: 16, left: 4, bottom: 0 }}>
             <defs>
               <linearGradient id="revenue-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#06D6A0" stopOpacity={0.35} />
-                <stop offset="100%" stopColor="#06D6A0" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="var(--sea-green)" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="var(--sea-green)" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="#EDF2F3" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
             <YAxis
               tick={AXIS}
@@ -114,7 +116,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
             <Area
               type="linear"
               dataKey="won"
-              stroke="#06D6A0"
+              stroke="var(--sea-green)"
               strokeWidth={3}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -148,7 +150,7 @@ export function WonLostChart({ data }: { data: WonLostPoint[] }) {
             margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
             barCategoryGap="30%"
           >
-            <CartesianGrid vertical={false} stroke="#EDF2F3" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
             <YAxis
               tick={AXIS}
@@ -160,12 +162,12 @@ export function WonLostChart({ data }: { data: WonLostPoint[] }) {
             />
             <Tooltip
               {...tooltipStyle}
-              cursor={{ fill: 'rgb(240 244 245 / 70%)' }}
+              cursor={{ fill: 'var(--chart-cursor)' }}
               formatter={(v, name) => [Math.abs(Number(v)), name === 'won' ? 'Won' : 'Lost']}
             />
-            <ReferenceLine y={0} stroke="#073B4C" strokeOpacity={0.35} />
-            <Bar dataKey="won" stackId="a" fill="#06D6A0" radius={4} isAnimationActive={false} />
-            <Bar dataKey="lost" stackId="a" fill="#7D9AA4" radius={4} isAnimationActive={false} />
+            <ReferenceLine y={0} stroke="var(--ink)" strokeOpacity={0.35} />
+            <Bar dataKey="won" stackId="a" fill="var(--stage-won)" radius={4} isAnimationActive={false} />
+            <Bar dataKey="lost" stackId="a" fill="var(--stage-lost)" radius={4} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -208,7 +210,7 @@ export function FunnelChart({ columns }: { columns: FunnelColumn[] }) {
                     x={x - gap / 2}
                     y={base + 18}
                     textAnchor="middle"
-                    style={{ ...AXIS, fontWeight: 600, fill: '#073B4C' }}
+                    style={{ ...AXIS, fontWeight: 600, fill: 'var(--ink)' }}
                   >
                     {c.conversion_pct === null ? '–' : `${c.conversion_pct}%`}
                   </text>
@@ -219,7 +221,7 @@ export function FunnelChart({ columns }: { columns: FunnelColumn[] }) {
                 x={x + colW / 2}
                 y={base - hh - 8}
                 textAnchor="middle"
-                style={{ ...AXIS, fontWeight: 600, fill: '#073B4C' }}
+                style={{ ...AXIS, fontWeight: 600, fill: 'var(--ink)' }}
               >
                 {formatMoneyShort(c.value_cents)}
               </text>
@@ -227,7 +229,7 @@ export function FunnelChart({ columns }: { columns: FunnelColumn[] }) {
                 x={x + colW / 2}
                 y={h - 4}
                 textAnchor="middle"
-                style={{ font: '500 12px Instrument Sans, sans-serif', fill: '#073B4C' }}
+                style={{ font: '500 12px Instrument Sans, sans-serif', fill: 'var(--ink)' }}
               >
                 {s.label}
               </text>

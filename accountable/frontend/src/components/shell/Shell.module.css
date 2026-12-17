@@ -38,7 +38,7 @@
   background: var(--sea-green);
   display: grid;
   place-items: center;
-  color: var(--ink);
+  color: var(--on-bright);
 }
 .nav {
   display: flex;
@@ -76,8 +76,34 @@
 .active .count {
   background: var(--panel);
 }
-.note {
+.foot {
   margin-top: auto;
+  display: grid;
+  gap: 8px;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.toggle:hover {
+  background: var(--page);
+  color: var(--ink);
+}
+.toggle svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.note {
   background: var(--page);
   border-radius: 10px;
   padding: 14px;

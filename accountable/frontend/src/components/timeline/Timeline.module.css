@@ -17,7 +17,7 @@
   top: 40px;
   bottom: -6px;
   width: 2px;
-  background: var(--line);
+  background: var(--divider);
 }
 .item:last-child::before {
   display: none;
@@ -66,10 +66,10 @@
 .followUp input {
   width: 16px;
   height: 16px;
-  accent-color: var(--sea-green-dark);
+  accent-color: var(--sea-green-text);
 }
 .overdue {
-  color: var(--raspberry-dark);
+  color: var(--raspberry-text);
   font-weight: 600;
 }
 .doneText {
@@ -80,8 +80,8 @@
   background: var(--panel);
   border-radius: 10px;
   box-shadow:
-    0 12px 32px rgb(7 59 76 / 18%),
-    0 0 0 1px var(--line);
+    var(--shadow-popover),
+    0 0 0 1px var(--divider);
   padding: 4px;
   min-width: 140px;
   z-index: 30;
@@ -103,5 +103,5 @@
   height: 14px;
 }
 .danger {
-  color: var(--raspberry-dark);
+  color: var(--raspberry-text);
 }

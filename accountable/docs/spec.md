@@ -291,7 +291,7 @@ The brand colours fill large areas, chart marks, dots and badges with Midnight t
 | `--ink-muted` | `--ink` at 70% | `--ink` at 70% | secondary text |
 | `--page` | `#F0F4F5` | `#04232E` | page background |
 | `--panel` | `#FFFFFF` | `#000000` | panels, cards, sidebar, dialogs, toasts, tooltips, secondary buttons |
-| `--divider` | `#CDD8DB` | `#CDD8DB` at 15% | dividers inside panels, chart gridlines |
+| `--divider` | `#EDF2F3` | `#CDD8DB` at 15% | dividers inside panels, chart gridlines, the secondary button edge |
 | `--sea-green` | `#06D6A0` | `#06D6A0` | primary fills, Won, primary button (Midnight text) |
 | `--sea-green-text` | `#04785A` | `#06D6A0` | Sea Green text |
 | `--marigold` | `#FFC145` | `#FFC145` | Proposal, secondary fills (Midnight text) |
@@ -306,10 +306,15 @@ The brand colours fill large areas, chart marks, dots and badges with Midnight t
 | `--raspberry-dark` | `#C0244B` | `#C0244B` | Delete button, the unreachable-server banner (white text) |
 | `--sea-mist` | `#CDD8DB` | `#CDD8DB` | New stage, neutral fills |
 | `--neutral` | `#7D9AA4` | `#7D9AA4` | Lost stage, Lost bars |
+| `--on-fill` | white | white | text on the `-dark` fills |
+| `--on-bright` | Midnight | Midnight | text on the bright fills (Sea Green, Marigold, Coral, Sea Mist): primary button, the wordmark's mark, the pipeline-by-stage blocks |
+| `--on-ink` | white | Midnight | text on an `--ink` background: the skip link, the chart's current-month label |
 
 Where this spec says "Raspberry dark" for text it means `--raspberry-text`; for the Delete button and the banner it means `--raspberry-dark`. "Sea Green tint", "Cerulean tint" and so on mean the fill at a low opacity over the panel or page, in either mode.
 
 Badges and tinted icon squares use the fill colour at about 20% over the panel with the matching `-text` colour (in light mode Midnight for Marigold and Coral; Sea Mist and neutral badges use `--ink`), so they pass AA in both modes.
+
+The rest of the tokens are derived from these: each stage has a fill, a board-column tint, a badge fill and a badge text colour (`--stage-proposal`, `--stage-proposal-tint`, `--stage-proposal-badge`, `--stage-proposal-badge-text`), and there are tokens for brand tints, row hover, overlays, shadows, chart axis, grid and cursor, and toasts. In light mode, toasts keep Sonner's own light colours; in dark mode they use `--panel`, `--divider` and `--ink`. A unit test checks every text and background pair in both modes, and that no colour is written anywhere but `src/styles/tokens.css`.
 
 ### Stage colours
 
