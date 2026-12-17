@@ -1,4 +1,4 @@
-The MVP is built: all nine phases of `docs/plan.md` (0–8) are done and `npm test` is green (158 backend, 61 frontend unit and 46 end-to-end tests).
+The MVP is built: all nine phases of `docs/changes/mvp/plan.md` (0–8) are done and `npm test` is green (158 backend, 61 frontend unit and 46 end-to-end tests).
 
 ## Install and run
 
@@ -17,6 +17,12 @@ Open http://localhost:5173. The first start creates `backend/data/accountable.db
 - If port 5173 or 8000 is taken, stop whatever is using it (often an earlier `npm run dev`) and try again.
 
 ## Log
+
+- 2026-12-16: **Docs reorganized for future changes.** No code changed.
+  - `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. From now on each change gets its own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`. Older log entries below name the old paths.
+  - `docs/spec.md` rewritten to describe the whole product as it stands, starting with the problem statement from the MVP intent. The 13 concerns are now settled decisions in the sections they belong to. As-built details from this log are written in, such as the dark Qualified block, the straight-line revenue chart, Left/Right keyboard moves on the board and the test-only reseed endpoint.
+  - `AGENTS.md`: read `docs/spec.md` first, and read only the current change's folder.
+  - `docs/REVIEW.md`: a new pass flags code that `docs/spec.md` doesn't describe.
 
 - 2026-12-08: **Compared with mockup B (Playwright screenshots at 1440 px) and fixed what differed.**
   - Revenue chart: straight segments in place of the smoothed curve, which overshot the real figures (it swung below $0 around September). Also a 3 px line, gridlines at $0/20k/40k/60k, the mockup's larger end dot, and the month's label above and to the left of the point, lifted clear of any higher point under it.
