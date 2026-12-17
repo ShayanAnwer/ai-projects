@@ -19,6 +19,12 @@ Open http://localhost:5173. The first start creates `backend/data/accountable.db
 
 ## Log
 
+- 2026-12-16: **CI.** `.github/workflows/ci.yml` at the git root (one folder up; GitHub only reads workflows there) runs one job, `check`, on every push to any branch. It installs gitleaks 8.30.1 (checksum verified) and scans the whole repo's history first, then sets up Node 26 and the latest uv, installs with `npm ci` and `uv sync --locked`, and runs `npm run check` in `accountable/` with the runner's Google Chrome. On failure it uploads the Playwright HTML report, which Playwright now writes when `CI` is set. No secrets.
+
+- 2026-12-16: **Hooks.**
+  - A lefthook pre-commit hook: Prettier and `ruff format` on the staged files (re-staged after), then ESLint, `ruff check`, tsc, ty and `gitleaks git --pre-commit --staged`. No tests. Lefthook only reads its config from the git root, which is the `ai-projects` folder above this one, so a two-line `lefthook.yml` there pulls in `accountable/lefthook.yml`; every job is scoped to `accountable/` and skips commits that touch nothing here. `npm install` installs the hook (`prepare` script).
+  - Claude Code hooks in `.claude/settings.json`: a Stop hook that runs `npm run check:quick` and sends a failure back once (it lets the next stop through, using `stop_hook_active`), and a PreToolUse hook that refuses changes to `.env` through Edit, Write, MultiEdit, NotebookEdit, or a Bash or PowerShell command that writes, moves or deletes it. Reading `.env` and editing `.env.example` are still allowed.
+
 - 2026-12-16: **`npm run check` added.** It runs Prettier and ESLint (recommended TypeScript, React Hooks and jsx-a11y rules, no warnings allowed), `ruff format` and `ruff check`, a complexity limit of 15 per function (ESLint `complexity`, ruff `C901`), `tsc` and `ty`, gitleaks over the history and the working tree (the git-ignored `.env` is allowed), and `npm test`, which now fails below 80% unit test coverage. `npm run check:quick` leaves out the end-to-end tests; `npm run format` fixes the formatting.
   - The lint tools sit at the repo root with TypeScript 6, because typescript-eslint can't parse with TypeScript 7 yet (it has no JavaScript API). The frontend still builds and type-checks with TypeScript 7. ESLint is on 9 because jsx-a11y doesn't support 10 yet.
   - Fixes for what the checks found:
