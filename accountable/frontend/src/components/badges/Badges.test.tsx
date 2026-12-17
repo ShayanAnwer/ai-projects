@@ -15,6 +15,23 @@ describe('badges', () => {
     expect(screen.getByText('Lead')).toBeInTheDocument()
   })
 
+  it('stage and status badges take their colours from tokens, so they follow the mode', () => {
+    render(
+      <>
+        <StageBadge value="proposal" />
+        <StatusBadge value="customer" />
+      </>,
+    )
+    for (const label of ['Proposal', 'Customer']) {
+      const badge = screen.getByText(label)
+      expect(badge.style.background).toMatch(/^var\(--[\w-]+\)$/)
+      expect(badge.style.color).toMatch(/^var\(--[\w-]+\)$/)
+    }
+    expect((screen.getByText('Proposal').firstElementChild as HTMLElement).style.background).toBe(
+      'var(--stage-proposal)',
+    )
+  })
+
   it('the Late badge says Late', () => {
     render(<LateBadge />)
     expect(screen.getByText('Late')).toHaveClass('badge', 'late')

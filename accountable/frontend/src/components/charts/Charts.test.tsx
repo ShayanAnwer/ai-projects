@@ -97,6 +97,31 @@ describe('charts', () => {
     expect(svg).toHaveTextContent('–')
   })
 
+  it('every chart colour is a token, so the charts follow the mode', () => {
+    const { container } = render(
+      <>
+        <RevenueChart data={[revenue('Nov', 200_000), revenue('Dec', 4_850_000)]} />
+        <WonLostChart data={[{ month: '2026-12', label: 'Dec', won: 2, lost: -1 }]} />
+        <FunnelChart
+          columns={[
+            { stage: 'new', label: 'New', value_cents: 1_000, count: 2, conversion_pct: null, share: 1 },
+            { stage: 'won', label: 'Won', value_cents: 500, count: 1, conversion_pct: 50, share: 0.5 },
+          ]}
+        />
+      </>,
+    )
+    const colours = Array.from(container.querySelectorAll('svg *')).flatMap((el) =>
+      ['fill', 'stroke', 'stop-color'].flatMap((name) => [
+        el.getAttribute(name),
+        (el as SVGElement).style.getPropertyValue(name),
+      ]),
+    )
+    const painted = colours.filter((c) => c && c !== 'none' && c !== 'transparent' && c !== 'currentColor')
+    expect(painted.length).toBeGreaterThan(0)
+    // A gradient's url(#…) is fine: its stops are checked here too.
+    for (const colour of painted) expect(colour).toMatch(/^(var\(--[\w-]+\)|url\(#[\w-]+\))$/)
+  })
+
   it('funnel: a single stage has no conversion bands', () => {
     const { container } = render(
       <FunnelChart
